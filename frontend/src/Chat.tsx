@@ -1,0 +1,246 @@
+import { useEffect, useRef, useState } from "react";
+import {
+	ArrowUp,
+	Mic,
+	Sparkles,
+	Volume2,
+	LoaderCircle,
+	ChevronRight,
+	Check,
+	ArrowUpRight,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import type { Turn, Profile } from "./api";
+import { Cards, Photo, type AddProps } from "./Food";
+type Recognition = {
+	lang: string;
+	start: () => void;
+	abort: () => void;
+	onresult: (evt: { results: { transcript: string }[][] }) => void;
+	onerror: () => void;
+	onend: () => void;
+};
+type RecCtor = new () => Recognition;
+const voice = window as Window & {
+	SpeechRecognition?: RecCtor;
+	webkitSpeechRecognition?: RecCtor;
+};
+const RecognitionAPI = voice.SpeechRecognition || voice.webkitSpeechRecognition;
+export function Chat({
+	turns,
+	profile,
+	send,
+	add,
+	busy,
+	tracking,
+}: {
+	turns: Turn[];
+	profile: Profile;
+	send: (s: string) => void;
+	tracking?: string;
+} & AddProps) {
+	const [draft, edit] = useState(""),
+		[listening, record] = useState(false),
+		[warning, explain] = useState("");
+	const tail = useRef<HTMLDivElement>(null),
+		rec = useRef<Recognition | null>(null);
+	useEffect(() => {
+		if (turns.length || tracking)
+			tail.current?.scrollIntoView({ block: "nearest" });
+	}, [turns, tracking]);
+	useEffect(
+		() => () => {
+			rec.current?.abort();
+			window.speechSynthesis?.cancel();
+		},
+		[],
+	);
+	function speak() {
+		if (!RecognitionAPI) return;
+		if (listening) {
+			rec.current?.abort();
+			return;
+		}
+		const r = new RecognitionAPI();
+		rec.current = r;
+		r.lang = "en-IN";
+		r.onresult = (e) => edit(e.results[0][0].transcript);
+		r.onerror = () =>
+			explain("Could not hear you. Check microphone access or type below.");
+		r.onend = () => record(false);
+		try {
+			explain("");
+			r.start();
+			record(true);
+		} catch {
+			explain("Voice input unavailable. Type below.");
+		}
+	}
+	const hour = Number(
+		new Intl.DateTimeFormat("en-IN", {
+			timeZone: "Asia/Kolkata",
+			hour: "numeric",
+			hourCycle: "h23",
+		}).format(new Date()),
+	);
+	const meal =
+		hour < 11
+			? "breakfast"
+			: hour < 16
+				? "lunch"
+				: hour < 18
+					? "snack"
+					: "dinner";
+	const ideas = [
+		["Spicy picks", "Find me a spicy dish under ₹300", "paneer"],
+		["Light & fresh", "Show me salads for " + meal, "salad"],
+		["Comfort food", "Find biryani within my budget", "biryani"],
+	];
+	return (
+		<>
+			<div className="scroller">
+				<div className="inner">
+					{!turns.length && (
+						<motion.div
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							className="intro"
+						>
+							<div className="row greeting">
+								<Sparkles /> Hello, {profile.name?.split(" ")[0] || "foodie"}!
+							</div>
+							<h1>
+								What are you <em>craving?</em>
+							</h1>
+							<p>Tell me what sounds good for {meal}, or start with an idea.</p>
+							<div className="ideas">
+								{ideas.map(([title, text, photo]) => (
+									<button
+										type="button"
+										key={title}
+										disabled={busy}
+										onClick={() => send(text)}
+									>
+										<Photo name={photo} />
+										<div>
+											<strong>
+												{title} <ArrowUpRight />
+											</strong>
+											<p>{text}</p>
+										</div>
+									</button>
+								))}
+							</div>
+							<div className="row wrap">
+								{[
+									"Show me my usual",
+									"What can arrive in 30 minutes?",
+									"Something sweet under ₹150",
+								].map((t) => (
+									<button
+										type="button"
+										key={t}
+										disabled={busy}
+										className="chip"
+										onClick={() => send(t)}
+									>
+										{t}
+										<ChevronRight />
+									</button>
+								))}
+							</div>
+						</motion.div>
+					)}
+					{turns.map((t, i) => (
+						<div key={t.role + "-" + String(i)} className={t.role}>
+							{t.role === "assistant" && (
+								<div className="row">
+									<Sparkles className="accent" />
+									<strong>Genie</strong>
+									{"speechSynthesis" in window && t.text && (
+										<button
+											type="button"
+											className="icon"
+											aria-label="Read aloud"
+											onClick={() => {
+												speechSynthesis.cancel();
+												speechSynthesis.speak(
+													new SpeechSynthesisUtterance(t.text),
+												);
+											}}
+										>
+											<Volume2 />
+										</button>
+									)}
+								</div>
+							)}
+							{t.tools?.map((x, k) => (
+								<small key={x + String(k)}>
+									{x.endsWith(" failed") ? "×" : <Check className="veg" />}{" "}
+									{x.replaceAll("_", " ")}
+								</small>
+							))}
+							<div className="text">
+								{t.text || <LoaderCircle className="animate-spin" />}
+							</div>
+							{!!t.dishes?.length && (
+								<Cards items={t.dishes} add={add} busy={busy} />
+							)}
+						</div>
+					))}
+					{tracking && (
+						<div className="tracking" role="status">
+							{tracking}
+						</div>
+					)}
+					<div ref={tail} />
+				</div>
+			</div>
+			<footer>
+				{warning && <p>{warning}</p>}
+				<form
+					className="composer"
+					onSubmit={(e) => {
+						e.preventDefault();
+						if (draft.trim() && !busy) {
+							send(draft.trim());
+							edit("");
+						}
+					}}
+				>
+					<input
+						aria-label="Message Genie"
+						placeholder="Ask Genie for a dish or cuisine…"
+						value={draft}
+						onChange={(e) => edit(e.target.value)}
+						maxLength={1500}
+					/>
+					{RecognitionAPI && (
+						<button
+							type="button"
+							className="icon"
+							aria-label="Voice input"
+							aria-pressed={listening}
+							onClick={speak}
+						>
+							<Mic />
+						</button>
+					)}
+					<button
+						type="submit"
+						className="primary"
+						aria-label="Send message"
+						disabled={!draft.trim() || busy}
+					>
+						{busy ? <LoaderCircle className="animate-spin" /> : <ArrowUp />}
+					</button>
+				</form>
+				<small>
+					{listening
+						? "Listening…"
+						: "Simulated orders · Check your cart before confirming."}
+				</small>
+			</footer>
+		</>
+	);
+}
