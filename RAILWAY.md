@@ -7,3 +7,5 @@
 5. Set GEMINI_API_KEY and GEMINI_MODEL on the service. Use an available model with streaming and function calling. Set GEMINI_INPUT_USD_PER_MILLION and GEMINI_OUTPUT_USD_PER_MILLION to your actual rates for estimates.
 6. Redeploy after configuring values. Verify /health returns ok true, storage postgres and model gemini. If a database connection fails, inspect logs, credentials and the pooler host before proceeding.
 7. Use the README instructions to get a fresh evaluation token. Check /mcp using Inspector, sign in from a second browser profile, and repeat checkout and cancellation. Run the evaluation suite with EVAL_BASE_URL set to the deployed origin. Record failures and update the results before submitting.
+
+For a short-lived preview only, TEMPORARY_DEMO=1 allows in-memory storage when DATABASE_URL is absent. The server reports storage temporary and loses all commerce state on restart. A configured DATABASE_URL always takes precedence. There is no automatic migration of preview sessions. Use a new demo session after changing storage. Do not use temporary mode for judging. Use only a Gemini project without paid billing if no spending is authorized.

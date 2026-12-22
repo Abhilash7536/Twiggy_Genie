@@ -1,3 +1,4 @@
+import { storageMode } from "./storage.ts";
 import express, { type Response, type ErrorRequestHandler } from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -63,7 +64,7 @@ app.use(
 app.get("/health", (_, res) => {
 	res.json({
 		ok: true,
-		storage: process.env.DATABASE_URL ? "postgres" : "local",
+		storage: storageMode(process.env),
 		model: process.env.GEMINI_API_KEY ? "gemini" : "local",
 	});
 });

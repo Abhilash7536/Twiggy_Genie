@@ -113,7 +113,10 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 						Try demo <ArrowRight />
 					</button>
 					{note && <p role="alert">{note}</p>}
-					<small>Demo orders are simulated. No charges or deliveries.</small>
+					<small>
+						Simulated orders only. In temporary demo mode, carts and orders
+						reset on restart. Use a sample address.
+					</small>
 				</div>
 				<small>
 					Serving Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune

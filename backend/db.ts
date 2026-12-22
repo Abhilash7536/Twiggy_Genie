@@ -1,3 +1,4 @@
+import { storageMode } from "./storage.ts";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
@@ -36,16 +37,15 @@ export async function transaction<T>(
 }
 export async function init() {
 	if (!local && !pool) {
-		if (process.env.DATABASE_URL && !process.env.VITEST)
+		const mode = storageMode(process.env);
+		if (mode === "postgres")
 			pool = new pg.Pool({
 				connectionString: process.env.DATABASE_URL,
 				max: 6,
 			});
 		else {
-			if (process.env.NODE_ENV === "production" && !process.env.VITEST)
-				throw Error("DATABASE_URL is required in production");
 			local = new PGlite(
-				process.env.VITEST
+				mode === "temporary"
 					? "memory://"
 					: process.env.PGLITE_DIR || ".twiggy-db",
 			);
