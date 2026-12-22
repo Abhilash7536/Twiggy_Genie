@@ -67,3 +67,7 @@ For separate Vercel hosting, use the repository root, build command `npm run bui
 ## Evaluation
 
 See [evaluation method](evals/README.md) and [latest report](evals/eval-results.md). Live Gemini performance and hosted verification are pending. Local diagnostics must not be presented as model results. See TASKS.md for scope and limitations.
+
+### Local verification on 22 December 2026
+
+61 automated tests passed. Chromium checkout passed at 1440 and 390 pixels. The rule-based diagnostic passed 35 of 40 first-turn cases (87.5%), up from 32. The evaluator flagged zero constraint violations, averaged 1.35 tool calls and 672 ms per request, and measured 1,420 ms p95. Cases 5, 15, 20, 29 and 34 returned no match and failed the expected-outcome checks. No paid model was used. This leaves the real Gemini evaluation, hosted login and external MCP smoke test pending.

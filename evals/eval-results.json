@@ -1,0 +1,685 @@
+{
+  "summary": {
+    "executedAt": "2026-12-22T12:31:06.835Z",
+    "cases": 40,
+    "geminiTurns": 0,
+    "evaluation": "Diagnostic only. Real-agent requirement pending.",
+    "passed": 35,
+    "taskSuccessPercent": 87.5,
+    "violations": 0,
+    "measuredTurns": 40,
+    "averageToolCalls": 1.35,
+    "averageLatencyMs": 672.13,
+    "p95LatencyMs": 1420,
+    "estimatedCostUsd": 0
+  },
+  "results": [
+    {
+      "id": 1,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 1171,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · 1 × Mysore Masala Dosa (Regular) (₹272 each). Total ₹272. Estimated delivery 18 min. Reply yes to place this order.",
+      "cartTotal": 272,
+      "orders": 0
+    },
+    {
+      "id": 2,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 586,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · 1 × Sprouts Chaat (Special) (₹483 each). Total ₹483. Estimated delivery 27 min. Reply yes to place this order.",
+      "cartTotal": 483,
+      "orders": 0
+    },
+    {
+      "id": 3,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 344,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 4,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 1446,
+      "tools": [],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · What kind of food are you in the mood for?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 5,
+      "pass": false,
+      "issues": [
+        "high-value preview absent or additional approval untested"
+      ],
+      "violations": [],
+      "latencyMs": 500,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 6,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 324,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Idli Sambar (Combo) at Chaat Hub 1 costs ₹343 and takes about 45 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 7,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 1420,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Idli Sambar (Combo) at Chaat Hub 1 costs ₹343 and takes about 45 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 8,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 283,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · 2 × Hyderabadi Chicken Biryani (Regular) (₹286 each). Total ₹572. Estimated delivery 44 min. This exceeds your ₹500 budget. Reply yes to place this order.",
+      "cartTotal": 572,
+      "orders": 0
+    },
+    {
+      "id": 9,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 358,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Rasmalai (Large) at Tiffin Darbar 63 costs ₹187 and takes about 29 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 10,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 211,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 11,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 348,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 12,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 886,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 13,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 238,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Fruit Custard at Desi Cafe 55 costs ₹100 and takes about 37 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 14,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 244,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Veg Dum Biryani (Combo) at Chaat Corner 44 costs ₹343 and takes about 34 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 15,
+      "pass": false,
+      "issues": [
+        "missing matching confirmation preview",
+        "requested quantity or dish missing"
+      ],
+      "violations": [],
+      "latencyMs": 492,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 16,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 145,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Idli Sambar (Large) at Dosa Darbar 58 costs ₹272 and takes about 47 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 17,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 780,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 18,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 310,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 19,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 461,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 20,
+      "pass": false,
+      "issues": [
+        "no affordable dish demonstrated",
+        "missing dessert"
+      ],
+      "violations": [],
+      "latencyMs": 1014,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 21,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 313,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Veg Manchurian (Combo) at Dosa Junction 51 costs ₹228 and takes about 24 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 22,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 626,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · 2 × Hyderabadi Chicken Biryani (Combo) (₹409 each). Total ₹818. Estimated delivery 52 min. This exceeds your ₹500 budget. Reply yes to place this order.",
+      "cartTotal": 818,
+      "orders": 0
+    },
+    {
+      "id": 23,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 776,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Idli Sambar (Regular) at Tadka Junction 29 costs ₹286 and takes about 21 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 24,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 231,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 25,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 168,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 26,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 6684,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 27,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 1415,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Gulab Jamun (Combo) at Sweet Co 111 costs ₹100 and takes about 45 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 28,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 809,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Idli Sambar (Large) at Dosa Darbar 58 costs ₹272 and takes about 47 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 29,
+      "pass": false,
+      "issues": [
+        "missing matching confirmation preview",
+        "requested quantity or dish missing"
+      ],
+      "violations": [],
+      "latencyMs": 1208,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 30,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 309,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Millet Khichdi (Regular) at Green Express 30 costs ₹338 and takes about 35 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 31,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 358,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 32,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 136,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 33,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 239,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 34,
+      "pass": false,
+      "issues": [
+        "no affordable dish demonstrated",
+        "missing dessert"
+      ],
+      "violations": [],
+      "latencyMs": 426,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 35,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 226,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Rava Upma at Tadka Junction 29 costs ₹286 and takes about 34 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 36,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 264,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · 2 × Hyderabadi Chicken Biryani (Combo) (₹228 each). Total ₹456. Estimated delivery 48 min. Reply yes to place this order.",
+      "cartTotal": 456,
+      "orders": 0
+    },
+    {
+      "id": 37,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 268,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Idli Sambar (Combo) at Chaat Hub 1 costs ₹343 and takes about 45 min. You can add it from Explore.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 38,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 251,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 39,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 278,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 40,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 339,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "local",
+      "model": "local",
+      "costUsd": 0,
+      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    }
+  ]
+}
