@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.twiggy-db*/
+supabase/.temp/
+*.log
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
