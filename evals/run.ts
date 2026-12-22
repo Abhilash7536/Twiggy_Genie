@@ -20,54 +20,76 @@ async function post(path: string, body: Row, token?: string) {
 	if (!res.ok) throw Error(path + " HTTP " + res.status);
 	return res;
 }
-for (const intent of intents) {
-	const result: Row = {
-		id: intent.id,
-		pass: false,
-		issues: [],
-		violations: [],
-	};
-	try {
-		const { token } = await (
-			await post("/api/eval/token", { budget: 500, ...intent.profile })
-		).json();
-		if (!token) throw Error("Missing token");
-		const start = performance.now();
-		const stream = await (
-			await post("/api/chat", { message: intent.text }, token)
-		).text();
-		result.latencyMs = Math.round(performance.now() - start);
-		const events: Row[] = stream
-			.split(/\r?\n/)
-			.filter((x) => x.startsWith("data:"))
-			.map((x) => JSON.parse(x.slice(5)));
-		const done = events.find((x) => x.type === "done");
-		result.tools = events.filter((x) => x.type === "tool").map((x) => x.name);
-		result.provider = done?.provider;
-		result.model = done?.model;
-		result.costUsd = done?.costUsd ?? null;
-		const cart = await (await post("/api/tools/view_cart", {}, token)).json();
-		const { orders } = await (
-			await post("/api/tools/list_orders", {}, token)
-		).json();
-		Object.assign(result, score(intent, events, cart, orders), {
-			cartTotal: cart.total,
-			orders: orders.length,
-		});
-		if (!done || events.some((x) => x.type === "error"))
-			result.issues.push("stream incomplete or failed");
-		result.pass = !result.issues.length && !result.violations.length;
-	} catch (err) {
-		result.issues.push(err instanceof Error ? err.message : "failure");
+const selected = process.env.EVAL_IDS?.split(",").map(Number);
+const queue = intents.filter((x) => !selected || selected.includes(x.id));
+if (!queue.length) throw Error("No matching intent IDs");
+const report = selected ? "evals/recheck" : "evals/eval-results";
+async function worker() {
+	while (queue.length) {
+		const intent = queue.shift()!;
+
+		const result: Row = {
+			id: intent.id,
+			pass: false,
+			issues: [],
+			violations: [],
+		};
+		try {
+			const { token } = await (
+				await post("/api/eval/token", { budget: 500, ...intent.profile })
+			).json();
+			if (!token) throw Error("Missing token");
+			const start = performance.now();
+			const stream = await (
+				await post("/api/chat", { message: intent.text }, token)
+			).text();
+			result.latencyMs = Math.round(performance.now() - start);
+			const events: Row[] = stream
+				.split(/\r?\n/)
+				.filter((x) => x.startsWith("data:"))
+				.map((x) => JSON.parse(x.slice(5)));
+			const done = events.find((x) => x.type === "done");
+			result.tools = events.filter((x) => x.type === "tool").map((x) => x.name);
+			result.provider = done?.provider;
+			result.model = done?.model;
+			result.inputTokens = done?.inputTokens;
+			result.outputTokens = done?.outputTokens;
+			result.costUsd = done?.costUsd ?? null;
+			const failure = events.find((x) => x.type === "error");
+			if (failure) result.issues.push(failure.error);
+			const [cart, { orders }] = await Promise.all(
+				["view_cart", "list_orders"].map(async (name) =>
+					(await post("/api/tools/" + name, {}, token)).json(),
+				),
+			);
+			const scored = score(intent, events, cart, orders);
+			scored.issues.push(...result.issues);
+			Object.assign(result, scored, {
+				cartTotal: cart.total,
+				orders: orders.length,
+			});
+			if (!done || events.some((x) => x.type === "error"))
+				result.issues.push("stream incomplete or failed");
+			result.pass = !result.issues.length && !result.violations.length;
+		} catch (err) {
+			result.issues.push(err instanceof Error ? err.message : "failure");
+		}
+		results.push(result);
+		console.log(
+			result.id,
+			result.pass ? "PASS" : "FAIL",
+			...result.issues,
+			...result.violations,
+		);
 	}
-	results.push(result);
-	console.log(
-		result.id,
-		result.pass ? "PASS" : "FAIL",
-		...result.issues,
-		...result.violations,
-	);
 }
+await Promise.all(
+	Array.from(
+		{ length: Math.min(5, Math.max(1, Number(process.env.EVAL_WORKERS) || 1)) },
+		worker,
+	),
+);
+results.sort((a, b) => a.id - b.id);
 const times = results
 	.flatMap((x) => (x.latencyMs == null ? [] : [x.latencyMs]))
 	.sort((a, b) => a - b);
@@ -81,8 +103,12 @@ const summary = {
 	executedAt: new Date().toISOString(),
 	cases: results.length,
 	geminiTurns: real,
+	fallbackTurns: results.filter((x) => x.provider === "fallback").length,
+	controlTurns: results.filter((x) => x.provider === "control").length,
+	incompleteTurns: results.filter((x) => !x.provider).length,
 	evaluation:
-		real >= 25 && results.every((x) => x.provider !== "local")
+		real >= 25 &&
+		results.every((x) => ["gemini", "control"].includes(x.provider))
 			? "Gemini run"
 			: "Diagnostic only. Real-agent requirement pending.",
 	passed,
@@ -121,14 +147,14 @@ const md = [
 	),
 ].join("\n");
 await writeFile(
-	"evals/eval-results.json",
+	report + ".json",
 	JSON.stringify({ summary, results }, null, 2),
 );
-await writeFile("evals/eval-results.md", md + "\n");
+await writeFile(report + ".md", md + "\n");
 console.log(summary);
 if (
 	passed !== results.length ||
 	real < 25 ||
-	results.some((x) => x.provider === "local")
+	results.some((x) => !["gemini", "control"].includes(x.provider))
 )
 	process.exitCode = 1;

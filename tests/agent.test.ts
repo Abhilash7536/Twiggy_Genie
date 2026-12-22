@@ -265,3 +265,24 @@ it("recognizes a named dish followed by a party size as a request for a preview"
 	});
 	expect(c.call.mock.calls.map((x) => x[0])).toContain("preview_order");
 });
+
+it("asks which dish to edit when the cart is empty without spending Gemini quota", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "test");
+	const c = client();
+	c.call.mockResolvedValueOnce({ items: [], total: 0 });
+	const stats = await runAgent({ ...ctx, ...c, message: "make it two" });
+	expect(stats.provider).toBe("control");
+	expect(c.reply()).toMatch(/which dish/i);
+	expect(c.call).toHaveBeenCalledTimes(1);
+});
+it("responds to provider throttling without making unapproved changes", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "test");
+	vi.stubGlobal("fetch", async () => new Response("", { status: 429 }));
+	const c = client();
+	const stats = await runAgent({ ...ctx, ...c, message: "order a pav bhaji" });
+	expect(stats.provider).toBe("fallback");
+	expect(c.reply()).toMatch(/busy/i);
+	expect(
+		c.call.mock.calls.every(([name]) => name === "search_restaurants"),
+	).toBe(true);
+});
