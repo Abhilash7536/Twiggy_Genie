@@ -17,3 +17,5 @@ Owners bypass RLS, so the server explicitly scopes queries by user as well. Prod
 3. The server recalculates all items and compares the snapshot. Orders exceeding the stored budget or ₹2,000 require a new ID and an additional positive confirmation.
 4. Consumption, item snapshots, the status schedule and cart clearing commit together. A failed write rolls everything back.
 5. The latest scheduled event whose time has arrived determines status. Events are 15 seconds apart. Cancelling before dispatch removes future events and inserts CANCELLED. No process timer has to survive a restart.
+
+Supabase's [RLS enabled without policy advisory](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) applies to evaluation_sessions by design. Session hashes must not be selectable by browser roles. Only the privileged backend resolves those credentials.

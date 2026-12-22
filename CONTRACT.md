@@ -1,5 +1,8 @@
-Backend exports in backend/commerce.ts (or re-export there), async:
-init(), close(), createEval(profile):string token (prefix tg_), resolveEval(token):string|undefined user UUID, getProfile(uid):Profile|null, saveProfile(uid,profile):Profile, execute(uid,toolName,args):object (throw Error on failure), history(uid):Array<{role:'user'|'assistant',text:string}>, append(uid,role,text), resetHistory(uid).
+# HTTP and tool contracts
+
+The Express API and MCP server use the same commerce handlers. Schemas live in backend/tools.ts. The SDK handles MCP JSON-RPC on POST /mcp. The following shorthand describes the application routes and corresponding tool arguments.
+
+```text
 Profile fields city,diet,allergens:string[],budget:number,name?,address?,lat?,lng?.
 POST /api/eval/token profile -> {token}; Bearer all other endpoints.
 GET /api/profile -> {profile:Profile|null}, PUT /api/profile profile -> {profile}
@@ -15,4 +18,6 @@ track_order({order_id?}), cancel_order({order_id}) -> Order {order_id,items:same
 list_orders({}) -> {orders:Order[]}
 GET /api/tracking SSE data: Order each change (fetch Bearer)
 POST /api/chat {message:string} -> SSE data: JSON each event {type:'tool',name,args,result} or {type:'text',text:delta} or {type:'error',error:string} or {type:'done', ...metrics}. End with double newline.
-backend/agent.ts export async function runAgent({message,profile,history,tools,call,emit}) where tools is SDK listTools().tools [{name,description?,inputSchema}], call(name,args) returns Promise<any> direct result or throws, emit(event) void. I wrap call to emit tool event. Agent emits text only and returns metrics object for done. I persist user/assistant text, you manage confirmation state via previous history or ask me for additional persistence. 
+```
+
+The server stores pending preview state per user. Chat sends tool traces, streamed text and usage events. A dedicated approval branch processes a new affirmative message only when the preceding assistant message requested confirmation.

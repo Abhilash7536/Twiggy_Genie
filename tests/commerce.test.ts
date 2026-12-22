@@ -185,3 +185,13 @@ test("scheduled status survives time passing and is terminal", async () => {
 	expect(result.status).toBe("DELIVERED");
 	await expect(c.execute(uid, "cancel_order", result)).rejects.toThrow();
 });
+test("a multiword search cannot splice a dish and a restaurant together", async () => {
+	const visitor = await c.resolveEval(
+		await c.createEval({ city: "Delhi", diet: "nonveg" }),
+	);
+	const result = await c.execute(visitor!, "search_restaurants", {
+		query: "chicken biryani",
+	});
+	for (const item of result.dishes)
+		expect(item.name.toLowerCase()).toContain("chicken biryani");
+});

@@ -1,0 +1,9 @@
+# Deploy a single host on Railway
+
+1. Create a GitHub service from Abhilash7536/Twiggy_Genie on main. Keep root directory at the repository root. The Dockerfile builds the React client and serves it from Express. The API, MCP endpoint and browser share an origin.
+2. Generate a public HTTPS domain. Set WEB_ORIGIN to its origin, without a trailing slash. Set TRUST_PROXY=1 only when the trusted entry point is a single proxy. Leave PORT and VITE_API_URL unset.
+3. In service Variables, copy VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY from .env.example. These are public build arguments. Configure Supabase Auth redirects for the public URL.
+4. Set DATABASE_URL privately using the Supabase project's Connect panel, Session pooler connection with the database password substituted and URL-encoded, using TLS. Never add it to Git. Use the project that already contains the private twiggy schema.
+5. Set GEMINI_API_KEY and GEMINI_MODEL on the service. Use an available model with streaming and function calling. Set GEMINI_INPUT_USD_PER_MILLION and GEMINI_OUTPUT_USD_PER_MILLION to your actual rates for estimates.
+6. Redeploy after configuring values. Verify /health returns ok true, storage postgres and model gemini. If a database connection fails, inspect logs, credentials and the pooler host before proceeding.
+7. Use the README instructions to get a fresh evaluation token. Check /mcp using Inspector, sign in from a second browser profile, and repeat checkout and cancellation. Run the evaluation suite with EVAL_BASE_URL set to the deployed origin. Record failures and update the results before submitting.

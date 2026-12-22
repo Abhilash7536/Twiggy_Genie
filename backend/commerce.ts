@@ -257,13 +257,13 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 		allergens: allergies.parse(a.allergens),
 	};
 	const matches = rows.filter((x) => {
-		const text = [x.name, x.r.name, x.r.cuisine, x.id, x.r.id]
-			.join(" ")
-			.toLowerCase();
+		const fields: string[] = [x.name, x.r.name, x.r.cuisine, x.id, x.r.id];
 		return (
 			safe(p, x) &&
 			safe(filters, x) &&
-			words.every((w) => text.includes(w)) &&
+			fields.some((field) =>
+				words.every((w) => field.toLowerCase().includes(w)),
+			) &&
 			(!a.cuisine ||
 				x.r.cuisine.toLowerCase().includes(a.cuisine.toLowerCase())) &&
 			x.price <= (a.max_price ?? Infinity) &&
