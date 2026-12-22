@@ -87,3 +87,47 @@ test("MCP discovery and isolation through real HTTP", async () => {
 		await c.close();
 	}
 }, 30000);
+
+test("chat switches city before searching and persists explicit city changes", async () => {
+	const token = (
+		await request(app).post("/api/eval/token").send(profile).expect(200)
+	).body.token;
+	const auth = "Bearer " + token;
+	const chat = async (message: string) =>
+		(
+			await request(app)
+				.post("/api/chat")
+				.set("Authorization", auth)
+				.send({ message })
+				.expect(200)
+		).text;
+	const result = await chat(
+		"I’m a vegetarian in Mumbai. Find me something spicy under ₹300 that arrives within 30 minutes. I’m allergic to peanuts.",
+	);
+	const read = async () =>
+		(await request(app).get("/api/profile").set("Authorization", auth)).body
+			.profile;
+	expect(await read()).toMatchObject({
+		city: "Mumbai",
+		lat: 19.076,
+		allergens: ["peanut"],
+	});
+	expect(result).toContain("search_restaurants");
+	expect(result).not.toContain("Royal Co 19");
+	expect(await chat("set location as pune")).toContain("Pune");
+	expect(await chat("don't change my city to Delhi")).not.toContain(
+		'"type":"profile"',
+	);
+	expect((await read()).city).toBe("Pune");
+});
+
+import { chatCity } from "../backend/commerce.ts";
+test("distinguishes location, food and quantity changes", () => {
+	expect(chatCity("change to two")).toBeUndefined();
+	expect(chatCity("switch to paneer")).toBeUndefined();
+	expect(chatCity("Find me spicy food in Mumbai under ₹300")?.city).toBe(
+		"Mumbai",
+	);
+	expect(chatCity("Please set my location to Chennai")?.city).toBe("Chennai");
+	expect(chatCity("do not change my location to Pune")).toBeUndefined();
+});

@@ -11,6 +11,8 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { setTimeout as pause } from "node:timers/promises";
 import {
 	getProfile,
+	chatCity,
+	changeChatCity,
 	saveProfile,
 	createEval,
 	resolveEval,
@@ -169,7 +171,7 @@ app.post(
 	async (req, res) => {
 		const message = z.string().trim().min(1).max(2000).parse(req.body?.message);
 		const { uid, token } = res.locals;
-		const profile = await getProfile(uid);
+		let profile = await getProfile(uid);
 		if (!profile) throw Error("Complete your profile first.");
 		if (busy.has(uid))
 			return void res
@@ -179,6 +181,49 @@ app.post(
 		const send = stream(res);
 		let client: Client | undefined;
 		try {
+			const target = chatCity(message);
+			if (target) {
+				const reply = async (text: string) => {
+					await append(uid, "user", message);
+					await append(uid, "assistant", text);
+					send({ type: "text", text });
+					send({
+						type: "done",
+						provider: "control",
+						model: "control",
+						toolCalls: 0,
+						inputTokens: 0,
+						outputTokens: 0,
+						costUsd: 0,
+					});
+				};
+				if (!target.city)
+					return await reply(
+						"Choose Bengaluru, Mumbai, Delhi, Hyderabad, Chennai or Pune.",
+					);
+				const updated = await changeChatCity(uid, target.city);
+				if (!updated)
+					return await reply(
+						"Your cart still has items from " +
+							profile.city +
+							". Clear it or finish checkout before switching to " +
+							target.city +
+							".",
+					);
+				profile = updated;
+				send({
+					type: "profile",
+					city: profile.city,
+					lat: profile.lat,
+					lng: profile.lng,
+				});
+				if (target.only)
+					return await reply(
+						"Your delivery city is " +
+							profile.city +
+							". What would you like to find?",
+					);
+			}
 			const c = await connect(token);
 			client = c;
 			const tools = (await c.listTools()).tools;

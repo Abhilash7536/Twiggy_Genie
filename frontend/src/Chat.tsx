@@ -181,7 +181,25 @@ export function Chat({
 								</small>
 							))}
 							<div className="text">
-								{t.text || <LoaderCircle className="animate-spin" />}
+								{t.text ? (
+									t.role === "assistant" ? (
+										t.text
+											.split(/(\*\*[^*\n]+\*\*)/g)
+											.map((part, i) =>
+												i % 2 ? (
+													<strong key={String(i) + part}>
+														{part.slice(2, -2)}
+													</strong>
+												) : (
+													part
+												),
+											)
+									) : (
+										t.text
+									)
+								) : (
+									<LoaderCircle className="animate-spin" />
+								)}
 							</div>
 							{!!t.dishes?.length && (
 								<Cards items={t.dishes} add={add} busy={busy} />

@@ -196,6 +196,12 @@ function Workspace({
 					{ message: text },
 					(e) => {
 						if (e.type === "error") throw new Error(e.error);
+						if (e.type === "profile") {
+							save((p) =>
+								p ? { ...p, city: e.city, lat: e.lat, lng: e.lng } : p,
+							);
+							review(undefined);
+						}
 						if (e.type === "text") answer.text += e.text;
 						if (e.type === "tool") {
 							answer.tools = [

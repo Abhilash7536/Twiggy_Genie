@@ -286,3 +286,70 @@ it("responds to provider throttling without making unapproved changes", async ()
 		c.call.mock.calls.every(([name]) => name === "search_restaurants"),
 	).toBe(true);
 });
+
+it("handles a refusal without spending Gemini quota", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "refusal");
+	const fetcher = vi.fn(async () => new Response("", { status: 429 }));
+	vi.stubGlobal("fetch", fetcher);
+	const c = client();
+	await runAgent({ ...ctx, ...c, message: "no" });
+	expect(fetcher).not.toHaveBeenCalled();
+	expect(c.call).not.toHaveBeenCalled();
+});
+it("uses filtered catalogue search during a 429 cooldown", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "cooldown");
+	vi.stubEnv("GEMINI_MODEL", "cooldown-test");
+	const fetcher = vi.fn(
+		async () =>
+			new Response("", { status: 429, headers: { "retry-after": "60" } }),
+	);
+	vi.stubGlobal("fetch", fetcher);
+	for (let i = 0; i < 2; i++) {
+		const c = client();
+		const stats = await runAgent({
+			...ctx,
+			...c,
+			message:
+				"Find spicy vegetarian food under ₹300 within 30 minutes. I'm allergic to peanuts.",
+		});
+		expect(stats.provider).toBe("fallback");
+		expect(c.reply()).toContain("Pav Bhaji");
+		expect(c.call.mock.calls).toEqual([
+			[
+				"search_restaurants",
+				expect.objectContaining({
+					allergens: ["peanut"],
+					max_price: 299,
+					max_eta: 30,
+					min_spice: 4,
+					diet: "veg",
+				}),
+			],
+		]);
+	}
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it("keeps allergy and budget filters in a follow-up during throttling", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "test");
+	vi.stubEnv("GEMINI_MODEL", "follow-up-test");
+	vi.stubGlobal("fetch", async () => new Response("", { status: 429 }));
+	const c = client();
+	await runAgent({
+		...ctx,
+		...c,
+		message: "Show me three more options with the same constraints",
+		history: [
+			{ role: "user", text: "spicy under ₹300, no peanuts, within 30 min" },
+		],
+	});
+	expect(c.call).toHaveBeenCalledWith(
+		"search_restaurants",
+		expect.objectContaining({
+			max_price: 299,
+			max_eta: 30,
+			min_spice: 4,
+			allergens: ["peanut"],
+		}),
+	);
+});

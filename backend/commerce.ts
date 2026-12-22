@@ -112,6 +112,53 @@ async function save(q: Query, u: string, input: unknown) {
 }
 export const saveProfile = (u: string, input: unknown) =>
 	transaction((q) => save(q, u, input), u);
+
+// Location changes use the same profile lock and preview invalidation as checkout.
+export function chatCity(text: string) {
+	const input = text.trim().replace(/’/g, "'");
+	const command =
+		/^(?:please\s+)?(?:set|switch|change|update|move)(?:\s+my)?(?:\s+(?:delivery )?(?:location|city))?\s+(?:to|as|in)\s+([a-z]+)\b/i.exec(
+			input,
+		);
+	const statement =
+		/^(?:i(?:'m| am| live)(?: (?:currently|now|staying|(?:a )?(?:vegetarian|vegan|jain|veg)))?|(?:find|show|search|suggest|recommend|deliver)\b[^.!?]{0,100}?)\s+(?:in|to)\s+([a-z]+)\b/i.exec(
+			input,
+		);
+	const target = command ?? statement;
+	if (
+		!target ||
+		/\b(?:or|instead of)\b/i.test(
+			input.slice(target[0].length).split(/[.,!]/)[0],
+		)
+	)
+		return;
+	const city = Object.keys(centers).find(
+		(c) =>
+			c.toLowerCase() ===
+			target[1].toLowerCase().replace(/^bangalore$/, "bengaluru"),
+	);
+	if (!city && !command?.[0].match(/\b(location|city)\b/i)) return;
+	return {
+		city,
+		only: !!command && /^[.! ]*$/.test(input.slice(target[0].length)),
+	};
+}
+export const changeChatCity = (u: string, city: string) =>
+	transaction(async (q) => {
+		const current = await profile(q, u, true);
+		if (!current) throw Error("Complete your profile first.");
+		if (current.city === city) return current;
+		if (
+			(await q("select 1 from cart_items where user_id=$1 limit 1", [u])).length
+		)
+			return null;
+		return save(q, u, {
+			...current,
+			city,
+			lat: undefined,
+			lng: undefined,
+		});
+	}, u);
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const createEval = (input: unknown) =>
 	transaction(async (q) => {

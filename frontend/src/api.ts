@@ -72,6 +72,7 @@ export type Turn = {
 	dishes?: Dish[];
 };
 export type ChatEvent =
+	| { type: "profile"; city: string; lat: number; lng: number }
 	| { type: "tool"; name: string; result: Results & { error?: string } }
 	| { type: "text"; text: string }
 	| { type: "error"; error: string }
