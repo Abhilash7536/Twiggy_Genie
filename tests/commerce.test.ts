@@ -195,3 +195,21 @@ test("a multiword search cannot splice a dish and a restaurant together", async 
 	for (const item of result.dishes)
 		expect(item.name.toLowerCase()).toContain("chicken biryani");
 });
+
+test("swaps preserve counts, roll back unsafe choices and invalidate previews", async () => {
+	const id = (await c.resolveEval(await c.createEval(user)))!;
+	const call = (n: string, a = {}) => c.execute(id, n, a);
+	await call("add_to_cart", { dish_id: "D0001", quantity: 2 });
+	const p = await call("preview_order");
+	const swap = (replacement_id: string) =>
+		call("swap_cart_item", { dish_id: "D0001", replacement_id });
+	await expect(swap("D0002")).rejects.toThrow();
+	expect((await call("view_cart")).items[0].dish_id).toBe("D0001");
+	const d = (await call("get_menu", { restaurant_id: "R001" })).dishes.find(
+		(x: { id: string }) => x.id !== "D0001",
+	);
+	expect((await swap(d.id)).items).toMatchObject([
+		{ dish_id: d.id, quantity: 2 },
+	]);
+	await expect(call("place_order", p)).rejects.toThrow();
+});

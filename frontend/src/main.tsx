@@ -34,6 +34,10 @@ import {
 import { Login, Brand, Settings } from "./Account";
 import { Photo, Explore, money } from "./Food";
 import { Chat } from "./Chat";
+import { Extras } from "./Extras";
+import { Theme } from "./Account";
+import { CopySummary, Progress, Expiry, Budget } from "./OrderTools";
+import { LayoutGrid, RotateCcw } from "lucide-react";
 import "./styles.css";
 
 function App() {
@@ -70,12 +74,17 @@ const nav = {
 	"Ask Genie": MessageCircle,
 	Explore: Compass,
 	"My orders": ReceiptText,
+	More: LayoutGrid,
 	Preferences: SlidersHorizontal,
 };
 type Page = keyof typeof nav;
 const empty: Cart = { items: [], total: 0, eta_minutes: 0 };
 const statusText = (s: string) => s.replaceAll("_", " ").toLowerCase();
+const firstPage: Page = new URLSearchParams(location.search).has("group")
+	? "More"
+	: "Ask Genie";
 function Workspace({
+	id,
 	token,
 	email,
 	exit,
@@ -83,9 +92,10 @@ function Workspace({
 	token: string;
 	email: string;
 	exit: () => void;
+	id: string;
 }) {
 	const client = useMemo(() => api(token), [token]);
-	const [page, show] = useState<Page>("Ask Genie"),
+	const [page, show] = useState<Page>(firstPage),
 		[drawer, toggle] = useState(""),
 		[error, fail] = useState("");
 	const [profile, save] = useState<Profile | null>(),
@@ -94,6 +104,31 @@ function Workspace({
 	const [cart, setCart] = useState<Cart>(empty),
 		[preview, review] = useState<Preview>(),
 		[orders, update] = useState<Order[]>([]);
+	const [notice, notify] = useState("");
+	useEffect(() => {
+		if (!notice) return;
+		const timer = setTimeout(() => notify(""), 2500);
+		return () => clearTimeout(timer);
+	}, [notice]);
+	const storageKey = "saved:" + id;
+	const [saved, remember] = useState<string[]>(() => {
+		try {
+			return JSON.parse(localStorage.getItem(storageKey) || "[]");
+		} catch {
+			return [];
+		}
+	});
+	function favorite(dish: string) {
+		const next = saved.includes(dish)
+			? saved.filter((x) => x !== dish)
+			: [dish, ...saved];
+		remember(next);
+		try {
+			localStorage.setItem(storageKey, JSON.stringify(next));
+		} catch {
+			notify("Saved for this session only");
+		}
+	}
 	const dialog = useRef<HTMLDialogElement>(null);
 	function go(p: Page) {
 		show(p);
@@ -180,10 +215,23 @@ function Workspace({
 	useEffect(() => {
 		const hide = (e: KeyboardEvent) => {
 			if (e.key === "Escape") toggle("");
+			if (
+				!dialog.current?.open &&
+				e.key === "k" &&
+				(e.ctrlKey || e.metaKey) &&
+				profile
+			) {
+				e.preventDefault();
+				show("Ask Genie");
+				toggle("");
+				requestAnimationFrame(() =>
+					document.querySelector<HTMLInputElement>(".composer input")?.focus(),
+				);
+			}
 		};
 		window.addEventListener("keydown", hide);
 		return () => window.removeEventListener("keydown", hide);
-	}, []);
+	}, [profile]);
 	function send(text: string) {
 		void act(async () => {
 			const history: Turn[] = [...turns, { role: "user", text }];
@@ -230,7 +278,39 @@ function Workspace({
 	function mutate(tool: string, args: object = {}) {
 		void act(async () => setCart(await client.tool<Cart>(tool, args)));
 	}
-	const add = (dish_id: string) => mutate("add_to_cart", { dish_id });
+	const add = (dish_id: string) =>
+		void act(async () => {
+			const basket = await client.tool<Cart>("add_to_cart", { dish_id });
+			setCart(basket);
+			notify("Added to cart · " + money(basket.total));
+		});
+	function reorder(order: Order) {
+		void act(async () => {
+			if (
+				cart.items.length &&
+				!confirm("Add these items to your existing cart?")
+			)
+				return;
+			let added = 0;
+			try {
+				for (const item of order.items) {
+					setCart(
+						await client.tool<Cart>("add_to_cart", {
+							dish_id: item.dish_id,
+							quantity: item.quantity,
+						}),
+					);
+					added++;
+				}
+				notify("Added to your cart for review");
+				if (matchMedia("(max-width:1050px)").matches) toggle("basket");
+			} catch (e) {
+				throw Error(
+					added + " of " + order.items.length + " lines added. " + message(e),
+				);
+			}
+		});
+	}
 	function place(p: Preview) {
 		void act(async () => {
 			const result = await client.tool<
@@ -249,6 +329,7 @@ function Workspace({
 			review(undefined);
 			setCart(empty);
 			go("My orders");
+			notify("Order confirmed");
 			await refresh();
 		});
 	}
@@ -288,6 +369,26 @@ function Workspace({
 	);
 	return (
 		<div className={"shell " + drawer}>
+			{!drawer && profile && (
+				<div className="quicknav mobile">
+					{Object.entries(nav).map(([label, Icon]) => (
+						<button
+							type="button"
+							key={label}
+							aria-label={"Go to " + label}
+							aria-current={page === label ? "page" : undefined}
+							onClick={() => go(label as Page)}
+						>
+							<Icon />
+							{label === "Preferences"
+								? "Profile"
+								: label === "My orders"
+									? "Orders"
+									: label}
+						</button>
+					))}
+				</div>
+			)}
 			{drawer && (
 				<button
 					type="button"
@@ -296,7 +397,7 @@ function Workspace({
 					onClick={() => toggle("")}
 				/>
 			)}
-			<nav>
+			<nav inert={drawer === "basket"} aria-label="Workspace">
 				<div className="row justify-between">
 					<Brand />
 					{close}
@@ -350,7 +451,11 @@ function Workspace({
 						</>
 					)}
 				</div>
+				<Theme />
 				<div className="row account">
+					<span className="avatar">
+						{(current.name || email || "D")[0].toUpperCase()}
+					</span>
 					<button
 						type="button"
 						className="min-w-0 text-left"
@@ -373,7 +478,7 @@ function Workspace({
 					</button>
 				</div>
 			</nav>
-			<main>
+			<main inert={!!drawer}>
 				<header className="row">
 					<button
 						type="button"
@@ -401,6 +506,11 @@ function Workspace({
 						<ShoppingBag /> {count}
 					</button>
 				</header>
+				{notice && (
+					<div className="toast" role="status">
+						{notice}
+					</div>
+				)}
 				{error && (
 					<div role="alert" className="row justify-between">
 						{error}
@@ -422,6 +532,10 @@ function Workspace({
 				{page === "Ask Genie" ? (
 					<Chat
 						turns={turns}
+						saved={saved}
+						favorite={favorite}
+						orders={orders}
+						onTrack={() => go("My orders")}
 						profile={current}
 						busy={busy}
 						send={send}
@@ -438,7 +552,18 @@ function Workspace({
 				) : (
 					<div className="scroller" key={page}>
 						<div className="inner">
-							{page === "Preferences" ? (
+							{page === "More" ? (
+								<Extras
+									client={client}
+									profile={current}
+									refresh={async () => {
+										review(undefined);
+										await refresh();
+										if (matchMedia("(max-width:1050px)").matches)
+											toggle("basket");
+									}}
+								/>
+							) : page === "Preferences" ? (
 								<Settings
 									busy={busy}
 									profile={current}
@@ -450,17 +575,39 @@ function Workspace({
 												"PUT",
 											);
 											save(r.profile);
-											go("Ask Genie");
+											notify("Preferences saved");
+											go(profile ? "Ask Genie" : firstPage);
 											await refresh();
 										})
 									}
 								/>
 							) : page === "Explore" ? (
-								<Explore client={client} add={add} busy={busy} />
+								<Explore
+									profile={current}
+									saved={saved}
+									favorite={favorite}
+									orders={orders}
+									client={client}
+									add={add}
+									busy={busy}
+								/>
 							) : (
 								<>
 									<h1>My orders</h1>
-									{!orders.length && <p>No orders yet.</p>}
+									{!orders.length && (
+										<>
+											<p>
+												No orders yet. Your delivery updates will appear here.
+											</p>
+											<button
+												type="button"
+												className="link"
+												onClick={() => go("Explore")}
+											>
+												Find your first meal <ArrowRight />
+											</button>
+										</>
+									)}
 									{orders.map((o) => (
 										<article key={o.order_id} className="order">
 											<div className="row justify-between">
@@ -473,7 +620,20 @@ function Workspace({
 												<Truck />
 												<strong>Track order</strong> · {statusText(o.status)}
 											</div>
+											<Progress order={o} />
 											<Summary cart={o} />
+											<div className="row wrap my-3">
+												<button
+													type="button"
+													className="chip"
+													disabled={busy}
+													onClick={() => reorder(o)}
+												>
+													<RotateCcw />
+													Reorder
+												</button>
+												<CopySummary cart={o} />
+											</div>
 											{["PLACED", "ACCEPTED", "PREPARING"].includes(
 												o.status,
 											) && (
@@ -502,7 +662,7 @@ function Workspace({
 					</div>
 				)}
 			</main>
-			<aside className="cart">
+			<aside inert={drawer === "navigation"} className="cart">
 				<header className="row">
 					<ShoppingBag />
 					<strong>Your cart</strong>
@@ -544,6 +704,9 @@ function Workspace({
 									<div>
 										<strong>{item.name}</strong>
 										<small>{item.restaurant_name}</small>
+										<small>
+											{item.veg_type} · {money(item.price)} each
+										</small>
 									</div>
 								</div>
 								<div className="row justify-between">
@@ -582,14 +745,18 @@ function Workspace({
 				</div>
 				{!!cart.items.length && (
 					<div className="bottom">
-						<button
-							type="button"
-							className="link"
-							disabled={busy}
-							onClick={() => mutate("clear_cart")}
-						>
-							Clear cart
-						</button>
+						<Budget cart={cart} profile={current} />
+						<div className="row justify-between">
+							<CopySummary cart={cart} />
+							<button
+								type="button"
+								className="link"
+								disabled={busy}
+								onClick={() => mutate("clear_cart")}
+							>
+								Clear cart
+							</button>
+						</div>
 						<small>
 							<Clock /> Estimated {cart.eta_minutes} min
 						</small>
@@ -637,6 +804,13 @@ function Workspace({
 							{current.address} {current.city} · ~{preview.eta_minutes} min
 						</p>
 						<Summary cart={preview} />
+						<Expiry
+							preview={preview}
+							expire={() => {
+								review(undefined);
+								fail("Your preview expired. Review your cart to continue.");
+							}}
+						/>
 						{preview.total > current.budget && (
 							<p>
 								Above your {money(current.budget)} budget. Confirm only if you

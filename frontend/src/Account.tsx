@@ -1,6 +1,37 @@
 import { useState } from "react";
-import { ArrowRight, Soup, MapPin } from "lucide-react";
+import {
+	Moon,
+	Sun,
+	ArrowRight,
+	Soup,
+	MapPin,
+	Sparkles,
+	ShieldCheck,
+} from "lucide-react";
 import { api, auth, sample, diets, message, type Profile } from "./api";
+document.documentElement.dataset.theme =
+	localStorage.getItem("theme") || "light";
+export function Theme() {
+	const [dark, set] = useState(
+		document.documentElement.dataset.theme === "dark",
+	);
+	return (
+		<button
+			type="button"
+			className="navlink"
+			aria-label="Toggle dark mode"
+			onClick={() => {
+				const next = dark ? "light" : "dark";
+				document.documentElement.dataset.theme = next;
+				localStorage.setItem("theme", next);
+				set(!dark);
+			}}
+		>
+			{dark ? <Sun /> : <Moon />}
+			{dark ? "Light" : "Dark"} mode
+		</button>
+	);
+}
 export function Brand() {
 	return (
 		<div className="brand">
@@ -12,6 +43,7 @@ export function Brand() {
 	);
 }
 export function Login({ demo }: { demo: (t: string) => void }) {
+	const [form, showForm] = useState(false);
 	const [signup, mode] = useState(false),
 		[busy, wait] = useState(false),
 		[note, say] = useState("");
@@ -47,85 +79,134 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 	return (
 		<div className="welcome">
 			<section>
-				<Brand />
+				<div className="row justify-between">
+					<Brand />
+					<Theme />
+				</div>
 				<div className="login">
-					<h1>
-						{auth
-							? signup
-								? "Join Twiggy Genie"
-								: "Welcome back"
-							: "What are you craving?"}
-					</h1>
-					<p>
-						{auth
-							? "Find your next meal with Genie."
-							: "Tell Genie your budget, tastes and dietary preferences. Explore menus and try a simulated order."}
-					</p>
-					{auth && (
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								void login(new FormData(e.currentTarget));
-							}}
-						>
-							<label>
-								Email
-								<input
-									name="email"
-									type="email"
-									autoComplete="email"
-									required
-								/>
-							</label>
-							<label>
-								Password
-								<input
-									name="password"
-									type="password"
-									autoComplete={signup ? "new-password" : "current-password"}
-									required
-									minLength={8}
-								/>
-							</label>
-							<button type="submit" className="primary" disabled={busy}>
-								{signup ? "Create account" : "Sign in"} <ArrowRight />
-							</button>
+					{form && auth ? (
+						<>
 							<button
 								type="button"
+								className="link"
 								onClick={() => {
-									mode(!signup);
+									showForm(false);
 									say("");
 								}}
 							>
-								{signup
-									? "Already registered? Sign in"
-									: "New here? Create account"}
+								← Back
 							</button>
-						</form>
+							<h1>{signup ? "Join Twiggy Genie" : "Welcome back"}</h1>
+							<form
+								onSubmit={(e) => {
+									e.preventDefault();
+									void login(new FormData(e.currentTarget));
+								}}
+							>
+								<label>
+									Email
+									<input
+										name="email"
+										type="email"
+										autoComplete="email"
+										required
+									/>
+								</label>
+								<label>
+									Password
+									<input
+										name="password"
+										type="password"
+										autoComplete={signup ? "new-password" : "current-password"}
+										required
+										minLength={8}
+									/>
+								</label>
+								<button type="submit" className="primary" disabled={busy}>
+									{signup ? "Create account" : "Sign in"} <ArrowRight />
+								</button>
+								<button
+									type="button"
+									onClick={() => {
+										mode(!signup);
+										say("");
+									}}
+								>
+									{signup
+										? "Already registered? Sign in"
+										: "New here? Create account"}
+								</button>
+							</form>
+						</>
+					) : (
+						<>
+							<small className="eyebrow">
+								<Sparkles /> Your personal food assistant
+							</small>
+							<h1>
+								Good food, <br />
+								<em>just ask.</em>
+							</h1>
+							<p>
+								Tell Genie what you’re craving. Find nearby dishes that fit your
+								diet, budget and schedule.
+							</p>
+							<div className="actions">
+								<button
+									type="button"
+									aria-label="Try demo"
+									className="primary"
+									disabled={busy}
+									onClick={() => login()}
+								>
+									{busy ? "Opening…" : "Try demo"}
+									<ArrowRight />
+								</button>
+								{auth && (
+									<button
+										type="button"
+										className="bordered"
+										disabled={busy}
+										onClick={() => {
+											showForm(true);
+											say("");
+										}}
+									>
+										Sign in
+									</button>
+								)}
+							</div>
+							{auth && (
+								<button
+									type="button"
+									className="link"
+									onClick={() => {
+										showForm(true);
+										mode(true);
+										say("");
+									}}
+								>
+									Create account
+								</button>
+							)}
+							<small>
+								<ShieldCheck />
+								Simulated orders · No payment needed
+							</small>
+						</>
 					)}
-					<button
-						type="button"
-						aria-label="Try demo"
-						className={auth ? "bordered" : "primary"}
-						disabled={busy}
-						onClick={() => login()}
-					>
-						Try demo <ArrowRight />
-					</button>
 					{note && <p role="alert">{note}</p>}
-					<small>
-						Simulated orders only. In temporary demo mode, carts and orders
-						reset on restart. Use a sample address.
-					</small>
 				</div>
 				<small>
-					Serving Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune
+					<MapPin /> Bengaluru · Mumbai · Delhi · Hyderabad · Chennai · Pune
 				</small>
 			</section>
 			<aside>
-				<div>
-					<p>“Find me something spicy under ₹300.”</p>
-					<p>“Make it two!”</p>
+				<div className="exchange">
+					<p>Something spicy under ₹300?</p>
+					<p>
+						<Sparkles className="accent" /> Let’s find a match near you.
+					</p>
 				</div>
 			</aside>
 		</div>
@@ -153,6 +234,10 @@ export function Settings({
 			}}
 		>
 			<h1>Your preferences</h1>
+			<p>
+				Genie uses these details to filter menus and estimate delivery. Use a
+				sample address for simulated orders.
+			</p>
 			<label>
 				Full name
 				<input
@@ -245,6 +330,10 @@ export function Settings({
 				</select>
 			</label>
 			<strong>Allergens to exclude</strong>
+			<small>
+				Menu labels may be incomplete. Always verify ingredients and
+				cross-contact with the restaurant.
+			</small>
 			<div className="row wrap">
 				{[
 					"peanut",

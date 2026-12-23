@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import { transaction, type Query } from "./db.js";
 export { init, close } from "./db.js";
-const centers = {
+export const centers = {
 	Bengaluru: [12.9716, 77.5946],
 	Mumbai: [19.076, 72.8777],
 	Delhi: [28.6139, 77.209],
@@ -73,7 +73,7 @@ export const profileSchema = z
 export type Profile = z.infer<typeof profileSchema>;
 const profileCols =
 	"full_name as name,address,city,lat,lng,diet,allergens,budget";
-async function profile(
+export async function profile(
 	q: Query,
 	u: string,
 	lock = false,
@@ -355,7 +355,13 @@ async function cart(q: Query, u: string, p: Profile) {
 		eta_minutes: Math.max(0, ...items.map((x) => x.eta_minutes)),
 	};
 }
-async function edit(q: Query, u: string, p: Profile, name: string, a: Row) {
+export async function edit(
+	q: Query,
+	u: string,
+	p: Profile,
+	name: string,
+	a: Row,
+) {
 	if (name === "clear_cart")
 		await q("delete from cart_items where user_id=$1", [u]);
 	else {
@@ -485,6 +491,23 @@ export function execute(u: string, name: string, a: Row = {}): Promise<Row> {
 			case "search_restaurants":
 			case "get_menu":
 				return search(q, p, a, name === "get_menu");
+			case "swap_cart_item": {
+				const before = await cart(q, u, p);
+				const item = before.items.find((x) => x.dish_id === a.dish_id);
+				if (!item || a.replacement_id === a.dish_id)
+					throw Error("Select a different dish for this cart item");
+				const [replacement] = await q(
+					"select restaurant_id from dishes where id=$1 for share",
+					[a.replacement_id],
+				);
+				if (replacement?.restaurant_id !== item.restaurant_id)
+					throw Error("Choose a replacement from the same restaurant");
+				await edit(q, u, p, "update_cart", { dish_id: a.dish_id, quantity: 0 });
+				return edit(q, u, p, "add_to_cart", {
+					dish_id: a.replacement_id,
+					quantity: item.quantity,
+				});
+			}
 			case "view_cart":
 				return cart(q, u, p);
 			case "add_to_cart":

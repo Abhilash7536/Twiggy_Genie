@@ -1,3 +1,5 @@
+import { extras } from "./extras.ts";
+import { groupOrder } from "./group.ts";
 import { storageMode } from "./storage.ts";
 import express, { type Response, type ErrorRequestHandler } from "express";
 import cors from "cors";
@@ -96,6 +98,14 @@ app.use(["/api", "/mcp"], async (req, res, next) => {
 	res.locals = { uid, token };
 	next();
 });
+app.post(
+	"/api/group",
+	rateLimit({ windowMs: 60000, limit: 120 }),
+	async (req, res) => {
+		res.json(await groupOrder(res.locals.uid, req.body));
+	},
+);
+extras(app, connect);
 app.get("/api/profile", async (_, res) => {
 	res.json({ profile: await getProfile(res.locals.uid) });
 });

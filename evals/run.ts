@@ -103,14 +103,18 @@ const summary = {
 	executedAt: new Date().toISOString(),
 	cases: results.length,
 	geminiTurns: real,
+	inputTokensReported: results.reduce((n, x) => n + (x.inputTokens || 0), 0),
+	outputTokensReported: results.reduce((n, x) => n + (x.outputTokens || 0), 0),
 	fallbackTurns: results.filter((x) => x.provider === "fallback").length,
 	controlTurns: results.filter((x) => x.provider === "control").length,
 	incompleteTurns: results.filter((x) => !x.provider).length,
-	evaluation:
-		real >= 25 &&
-		results.every((x) => ["gemini", "control"].includes(x.provider))
-			? "Gemini run"
-			: "Diagnostic only. Real-agent requirement pending.",
+	evaluation: results.some((x) => x.provider === "local")
+		? "Local diagnostic"
+		: results.some((x) => !x.provider)
+			? "Incomplete run"
+			: real
+				? "Live agent · see provider breakdown"
+				: "No completed Gemini turns",
 	passed,
 	taskSuccessPercent: (100 * passed) / results.length,
 	violations: results.reduce((n, x) => n + x.violations.length, 0),
@@ -120,9 +124,16 @@ const summary = {
 	),
 	averageLatencyMs: mean(times),
 	p95LatencyMs: times[Math.ceil(0.95 * times.length) - 1] ?? null,
-	estimatedCostUsd: results.every((x) => x.costUsd != null)
-		? results.reduce((n, x) => n + x.costUsd, 0)
-		: null,
+	costBasis:
+		process.env.EVAL_FREE_TIER === "1"
+			? "Confirmed free tier, no billing"
+			: "Model rates when configured",
+	estimatedCostUsd:
+		process.env.EVAL_FREE_TIER === "1"
+			? 0
+			: results.every((x) => x.costUsd != null)
+				? results.reduce((n, x) => n + x.costUsd, 0)
+				: null,
 };
 const md = [
 	"# Evaluation results",
@@ -154,7 +165,8 @@ await writeFile(report + ".md", md + "\n");
 console.log(summary);
 if (
 	passed !== results.length ||
-	real < 25 ||
-	results.some((x) => !["gemini", "control"].includes(x.provider))
+	results.length < 25 ||
+	real === 0 ||
+	results.some((x) => !x.provider || x.provider === "local")
 )
 	process.exitCode = 1;

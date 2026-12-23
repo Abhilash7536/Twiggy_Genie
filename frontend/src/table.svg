@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900">
+<title>Paneer curry on a checkered cloth</title>
+<defs>
+ <pattern id="cloth" width="50" height="50" patternUnits="userSpaceOnUse"><path fill="#f58039" d="M0 0h50v50H0z"/><path fill="#eb5e25" opacity=".6" d="M0 0h25v50H0zM25 25h25v25H25z"/></pattern>
+ <g id="pan"><circle cy="18" r="302" fill="#832909" opacity=".35"/><circle r="302" fill="#fff6de"/><circle r="272" fill="none" stroke="#c27143" stroke-width="4"/><circle r="245" fill="#a72d13"/><circle r="229" fill="#d44616"/></g>
+ <g id="cube"><rect x="-41" y="-36" width="84" height="84" rx="10" fill="#a93115"/><rect x="-42" y="-44" width="84" height="75" rx="8" fill="#f5aa45"/><rect x="-38" y="-43" width="79" height="57" rx="7" fill="#ffda88"/><path d="M-32 -20q18 -22 50 -15" stroke="#fff4be" stroke-width="7" fill="none"/></g>
+ <g id="leaf"><path d="M0 0Q-90 4 -72 -69Q3 -63 0 0M0 0Q96 3 72 -69Q0 -64 0 0" fill="#245f37"/><path d="M0 0Q-48 -59 0 -102Q50 -65 0 0" fill="#639649"/></g>
+</defs>
+<path fill="url(#cloth)" d="M0 0h800v900H0z"/>
+<g transform="translate(383 402)">
+<use href="#pan"/>
+<g fill="none" stroke="#fff0c2" stroke-width="10" stroke-linecap="round"><path d="M-140 -90C-80 -275 244 -122 151 80C63 282 -244 82 -110 -49S100 -58 88 8S2 144 -52 33"/></g>
+<use href="#cube" transform="translate(-147 -35) rotate(23)"/><use href="#cube" transform="translate(-48 -138) rotate(77)"/><use href="#cube" transform="translate(80 -109) rotate(20)"/><use href="#cube" transform="translate(152 26) rotate(-18)"/><use href="#cube" transform="translate(37 151) rotate(14)"/><use href="#cube" transform="translate(-99 101) rotate(49)"/><use href="#cube" transform="rotate(-15)"/>
+<use href="#leaf" transform="translate(1 30) rotate(30) scale(.85)"/><use href="#leaf" transform="translate(70 47) rotate(162) scale(.57)"/><use href="#leaf" transform="translate(-152 -68) rotate(-35) scale(.5)"/>
+</g>
+<use href="#leaf" transform="translate(97 120) rotate(16) scale(.8)"/>
+<g transform="translate(718 72) scale(.43)"><use href="#pan"/><circle r="244" fill="#f9e6b7"/><use href="#leaf"/></g>
+<g transform="translate(64 780) scale(.53)"><use href="#pan"/><circle r="244" fill="#83a850"/><use href="#leaf"/></g>
+</svg>

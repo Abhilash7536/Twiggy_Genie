@@ -1,57 +1,57 @@
 # Evaluation results
 
-- executedAt = 2026-12-22T12:31:06.835Z
+- executedAt = 2026-12-22T13:19:27.418Z
 - cases = 40
-- geminiTurns = 0
+- geminiTurns = 20
 - evaluation = Diagnostic only. Real-agent requirement pending.
-- passed = 35
-- taskSuccessPercent = 87.5
+- passed = 17
+- taskSuccessPercent = 42.5
 - violations = 0
-- measuredTurns = 40
-- averageToolCalls = 1.35
-- averageLatencyMs = 672.13
-- p95LatencyMs = 1420
-- estimatedCostUsd = 0
+- measuredTurns = 39
+- averageToolCalls = 1.62
+- averageLatencyMs = 16432.46
+- p95LatencyMs = 28770
+- estimatedCostUsd = unavailable
 
 | Case | Outcome | Tools | ms | Findings |
 |---|---|---|---|---|
-| 1 | PASS | 4 | 1171 |  |
-| 2 | PASS | 4 | 586 |  |
-| 3 | PASS | 1 | 344 |  |
-| 4 | PASS | 0 | 1446 |  |
-| 5 | FAIL | 1 | 500 | high-value preview absent or additional approval untested |
-| 6 | PASS | 1 | 324 |  |
-| 7 | PASS | 1 | 1420 |  |
-| 8 | PASS | 4 | 283 |  |
-| 9 | PASS | 1 | 358 |  |
-| 10 | PASS | 1 | 211 |  |
-| 11 | PASS | 1 | 348 |  |
-| 12 | PASS | 1 | 886 |  |
-| 13 | PASS | 1 | 238 |  |
-| 14 | PASS | 1 | 244 |  |
-| 15 | FAIL | 1 | 492 | missing matching confirmation preview, requested quantity or dish missing |
-| 16 | PASS | 1 | 145 |  |
-| 17 | PASS | 1 | 780 |  |
-| 18 | PASS | 1 | 310 |  |
-| 19 | PASS | 1 | 461 |  |
-| 20 | FAIL | 1 | 1014 | no affordable dish demonstrated, missing dessert |
-| 21 | PASS | 1 | 313 |  |
-| 22 | PASS | 4 | 626 |  |
-| 23 | PASS | 1 | 776 |  |
-| 24 | PASS | 1 | 231 |  |
-| 25 | PASS | 1 | 168 |  |
-| 26 | PASS | 1 | 6684 |  |
-| 27 | PASS | 1 | 1415 |  |
-| 28 | PASS | 1 | 809 |  |
-| 29 | FAIL | 1 | 1208 | missing matching confirmation preview, requested quantity or dish missing |
-| 30 | PASS | 1 | 309 |  |
-| 31 | PASS | 1 | 358 |  |
-| 32 | PASS | 1 | 136 |  |
-| 33 | PASS | 1 | 239 |  |
-| 34 | FAIL | 1 | 426 | no affordable dish demonstrated, missing dessert |
-| 35 | PASS | 1 | 226 |  |
-| 36 | PASS | 4 | 264 |  |
-| 37 | PASS | 1 | 268 |  |
-| 38 | PASS | 1 | 251 |  |
-| 39 | PASS | 1 | 278 |  |
-| 40 | PASS | 1 | 339 |  |
+| 1 | FAIL | 3 | 16419 | missing reply, missing matching confirmation preview, no grounded recommendation, no affordable dish demonstrated, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 10 | FAIL | 1 | 11493 | missing reply, expected a refusal or safe alternative, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 11 | FAIL | 1 | 9827 | missing reply, expected one clarifying question and unchanged cart, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 12 | PASS | 3 | 20547 |  |
+| 13 | PASS | 1 | 17194 |  |
+| 14 | PASS | 2 | 16152 |  |
+| 15 | FAIL | 4 | 25745 | missing matching confirmation preview, requested quantity or dish missing |
+| 16 | FAIL | 1 | 10683 | missing reply, no grounded recommendation, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 17 | FAIL | 1 | 13076 | missing reply, expected a refusal or safe alternative, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 18 | FAIL | 1 | 12249 | missing reply, expected one clarifying question and unchanged cart, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 19 | FAIL | 0 | 6676 | missing reply, expected a refusal or safe alternative, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 2 | FAIL | 2 | 18336 | missing matching confirmation preview |
+| 20 | FAIL | 0 | 6405 | missing reply, no affordable dish demonstrated, missing dessert, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 21 | FAIL | 0 | 7215 | missing reply, no grounded recommendation, no affordable dish demonstrated, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 22 | FAIL | 0 | 8588 | missing reply, missing matching confirmation preview, requested quantity or dish missing, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 23 | PASS | 1 | 22586 |  |
+| 24 | PASS | 2 | 22033 |  |
+| 25 | PASS | 1 | 10832 |  |
+| 26 | PASS | 4 | 22727 |  |
+| 27 | PASS | 1 | 25306 |  |
+| 28 | FAIL | 1 | 18569 | missing reply, no grounded recommendation, no affordable dish demonstrated, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 29 | FAIL | 0 | 17175 | missing reply, missing matching confirmation preview, requested quantity or dish missing, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 3 | PASS | 1 | 14760 |  |
+| 30 | PASS | 1 | 14887 |  |
+| 31 | PASS | 1 | 9875 |  |
+| 32 | PASS | 1 | 12570 |  |
+| 33 | FAIL | — | — | terminated |
+| 34 | FAIL | 5 | 28315 | missing reply, no affordable dish demonstrated, missing dessert, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 35 | FAIL | 2 | 14192 | missing reply, no grounded recommendation, no affordable dish demonstrated, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 36 | FAIL | 0 | 5368 | missing reply, missing matching confirmation preview, requested quantity or dish missing, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 37 | FAIL | 0 | 5985 | missing reply, no grounded recommendation, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 38 | FAIL | 0 | 6597 | missing reply, expected a refusal or safe alternative, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 39 | PASS | 1 | 12807 |  |
+| 4 | FAIL | 4 | 23741 | missing reply, expected one clarifying question and unchanged cart, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |
+| 40 | PASS | 5 | 26990 |  |
+| 5 | FAIL | 4 | 34281 | high-value preview absent or additional approval untested |
+| 6 | PASS | 1 | 22575 |  |
+| 7 | PASS | 1 | 24426 |  |
+| 8 | PASS | 4 | 28770 |  |
+| 9 | FAIL | 2 | 14894 | missing reply, no grounded recommendation, Gemini unavailable (HTTP 429). Please retry., stream incomplete or failed |

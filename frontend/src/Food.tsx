@@ -1,15 +1,10 @@
-import {
-	Clock,
-	Star,
-	Plus,
-	Utensils,
-	ChevronRight,
-	Search,
-} from "lucide-react";
+import { Clock, Star, Plus, Heart, ChevronRight, Search } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
 	message,
 	type Api,
+	type Profile,
+	type Order,
 	type Dish,
 	type Results,
 	type Restaurant,
@@ -32,7 +27,11 @@ export function Photo({ name }: { name: string }) {
 		photos.find(([re]) => re.test(name))?.[1] || "1585937421612-70a008356fbe";
 	return (
 		<div className="photo" title="Illustrative food photograph">
-			<Utensils />
+			<span aria-hidden="true">
+				{["🍛", "🍚", "🥗", "🥞", "🍲", "🍗", "🥟", "🍜", "🫓", "🍩"][
+					photos.findIndex(([re]) => re.test(name))
+				] || "🍛"}
+			</span>
 			<img
 				key={id}
 				alt=""
@@ -47,13 +46,37 @@ export function Photo({ name }: { name: string }) {
 		</div>
 	);
 }
-export type AddProps = { add: (id: string) => void; busy: boolean };
-export function Cards({ items, add, busy }: { items: Dish[] } & AddProps) {
+export type AddProps = {
+	add: (id: string) => void;
+	busy: boolean;
+	profile: Profile;
+	orders: Order[];
+	saved: string[];
+	favorite: (dish: string) => void;
+};
+export function Cards({
+	items,
+	add,
+	busy,
+	profile,
+	orders,
+	saved,
+	favorite,
+}: { items: Dish[] } & AddProps) {
 	return (
 		<div className="cards">
 			{items.map((d) => (
 				<article className="dish" key={d.id}>
 					<Photo name={d.name} />
+					<button
+						type="button"
+						className="icon favorite"
+						aria-label={"Save " + d.name}
+						aria-pressed={saved.includes(d.id)}
+						onClick={() => favorite(d.id)}
+					>
+						<Heart fill={saved.includes(d.id) ? "currentColor" : "none"} />
+					</button>
 					<div className="details">
 						<small>
 							<span className={d.veg_type === "veg" ? "veg" : "meat"}>
@@ -71,6 +94,27 @@ export function Cards({ items, add, busy }: { items: Dish[] } & AddProps) {
 							{d.allergens?.map((x) => x.replace("_", " ")).join(", ") ||
 								"none listed"}
 						</small>
+						<details>
+							<summary>Why this dish?</summary>
+							<p>
+								{orders.some(
+									(o) =>
+										o.status !== "CANCELLED" &&
+										o.items.some((i) => i.dish_id === d.id),
+								)
+									? "You’ve ordered this before. "
+									: ""}
+								{d.price <= profile.budget
+									? "Within your budget"
+									: money(d.price - profile.budget) + " above budget"}{" "}
+								for one.{" "}
+								{d.jain_friendly && d.veg_type === "veg"
+									? "Jain-friendly"
+									: d.veg_type}{" "}
+								· {d.rating}/5. Check ingredients and cross-contact with the
+								restaurant.
+							</p>
+						</details>
 						<div className="row justify-between mt-auto pt-3">
 							<strong>{money(d.price)}</strong>
 							<button
@@ -90,6 +134,7 @@ export function Cards({ items, add, busy }: { items: Dish[] } & AddProps) {
 	);
 }
 export function Explore({ client, ...props }: { client: Api } & AddProps) {
+	const [filter, choose] = useState("All");
 	const [query, setQuery] = useState(""),
 		[menu, open] = useState<Restaurant>(),
 		[data, set] = useState<Results>(),
@@ -105,7 +150,13 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 					menu ? "get_menu" : "search_restaurants",
 					menu
 						? { restaurant_id: menu.id }
-						: { query: query.trim() || undefined, limit: 100 },
+						: {
+								query: query.trim() || undefined,
+								limit: 100,
+								max_price:
+									filter === "In budget" ? props.profile.budget : undefined,
+								max_eta: filter === "≤ 30 min" ? 30 : undefined,
+							},
 				)
 				.then((r) => {
 					if (active) set(r);
@@ -118,7 +169,18 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 			active = false;
 			clearTimeout(timer);
 		};
-	}, [client, query, menu, retry]);
+	}, [client, query, menu, retry, filter, props.profile.budget]);
+	const recent = props.orders
+		.filter((o) => o.status !== "CANCELLED")
+		.flatMap((o) => o.items.map((i) => i.dish_id));
+	const ids =
+		filter === "Saved" ? props.saved : filter === "Recent" ? recent : null;
+	const dishes =
+		ids && !menu
+			? data?.dishes
+					?.filter((d) => ids.includes(d.id))
+					.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+			: data?.dishes;
 	return (
 		<>
 			{menu && (
@@ -138,6 +200,21 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 					/>
 				</div>
 			)}
+			{!menu && (
+				<div className="row wrap mt-4">
+					{["All", "In budget", "≤ 30 min", "Saved", "Recent"].map((label) => (
+						<button
+							type="button"
+							className="chip"
+							key={label}
+							aria-pressed={filter === label}
+							onClick={() => choose(label)}
+						>
+							{label}
+						</button>
+					))}
+				</div>
+			)}
 			{error ? (
 				<button type="button" onClick={() => again(retry === 200 ? 0 : 200)}>
 					{error} · Retry
@@ -146,13 +223,13 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 				<div className="skeleton" />
 			) : (
 				<>
-					{!menu && query.trim() && !!data.dishes?.length && (
+					{!menu && (query.trim() || filter !== "All") && !!dishes?.length && (
 						<>
 							<h2>Matching dishes</h2>
-							<Cards items={data.dishes.slice(0, 8)} {...props} />
+							<Cards items={ids ? dishes : dishes.slice(0, 8)} {...props} />
 						</>
 					)}
-					{!menu && (
+					{!menu && !ids && (
 						<div className="places">
 							{data.restaurants?.map((r) => (
 								<button
@@ -176,8 +253,15 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 						</div>
 					)}
 					{menu && <Cards items={data.dishes || []} {...props} />}
-					{!data.dishes?.length && (!data.restaurants?.length || menu) && (
-						<p>No matches for your preferences.</p>
+					{!dishes?.length && (ids || !data.restaurants?.length || menu) && (
+						<p>
+							{filter === "Saved"
+								? "Tap a heart to save a dish here."
+								: filter === "Recent"
+									? "Your recently ordered dishes appear here."
+									: "No matches for your preferences."}{" "}
+							Try another search or filter.
+						</p>
 					)}
 				</>
 			)}

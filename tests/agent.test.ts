@@ -219,6 +219,7 @@ it("preserves a function signature while withholding hidden thought parts and de
 	const stats = await runAgent({
 		...ctx,
 		...c,
+		message: "How much does pav bhaji cost?",
 		tools: [{ name: "search_restaurants", inputSchema: { type: "object" } }],
 	});
 	expect(c.reply()).toBe("Pav Bhaji at ₹233.");
@@ -279,7 +280,11 @@ it("responds to provider throttling without making unapproved changes", async ()
 	vi.stubEnv("GEMINI_API_KEY", "test");
 	vi.stubGlobal("fetch", async () => new Response("", { status: 429 }));
 	const c = client();
-	const stats = await runAgent({ ...ctx, ...c, message: "order a pav bhaji" });
+	const stats = await runAgent({
+		...ctx,
+		...c,
+		message: "show me a pav bhaji",
+	});
 	expect(stats.provider).toBe("fallback");
 	expect(c.reply()).toMatch(/busy/i);
 	expect(
@@ -352,4 +357,207 @@ it("keeps allergy and budget filters in a follow-up during throttling", async ()
 			allergens: ["peanut"],
 		}),
 	);
+});
+
+describe("server-side cart decisions", () => {
+	it.each([
+		"don't clear my cart",
+		"do not cancel my latest order",
+		"cancel mat karo",
+		"should I remove pav bhaji?",
+		"never order pav bhaji",
+	])("leaves state unchanged for %s", async (message) => {
+		const c = client();
+		await runAgent({ ...ctx, ...c, message });
+		expect(c.call).not.toHaveBeenCalled();
+	});
+	it.each(["under ₹300", "within 15 minutes", "mild", "Jain", "no dairy"])(
+		"keeps %s while editing quantity",
+		async (text) => {
+			const c = client();
+			c.call.mockResolvedValueOnce({
+				...cart,
+				items: [{ ...cart.items[0], allergens: ["dairy"] }],
+			});
+			await runAgent({
+				...ctx,
+				...c,
+				message: "make it two",
+				history: [{ role: "user", text }],
+			});
+			expect(c.call.mock.calls.map(([name]) => name)).toEqual(["view_cart"]);
+		},
+	);
+	it("updates a single line and requests fresh approval", async () => {
+		const c = client();
+		await runAgent({ ...ctx, ...c, message: "make it two", pending });
+		expect(c.call.mock.calls.map(([name]) => name)).toEqual([
+			"view_cart",
+			"update_cart",
+			"preview_order",
+		]);
+		expect(c.call).toHaveBeenCalledWith("update_cart", {
+			dish_id: dish.id,
+			quantity: 2,
+		});
+	});
+	it.each([
+		"order pineapple pav bhaji",
+		"order pav bhaji from Missing Cafe",
+		"order pav bhaji without onions",
+		"order two pav bhaji or dosa",
+	])("never silently replaces %s", async (message) => {
+		vi.stubEnv("GEMINI_API_KEY", "");
+		const c = client();
+		await runAgent({ ...ctx, ...c, message });
+		expect(
+			c.call.mock.calls.every(([name]) => name === "search_restaurants"),
+		).toBe(true);
+	});
+	it("previews a verified Hinglish order while throttled", async () => {
+		vi.stubEnv("GEMINI_API_KEY", "test");
+		vi.stubEnv("GEMINI_MODEL", "busy-order");
+		vi.stubGlobal("fetch", async () => new Response("", { status: 429 }));
+		const c = client();
+		await runAgent({ ...ctx, ...c, message: "bhai do pav bhaji chahiye" });
+		expect(c.call).toHaveBeenCalledWith("add_to_cart", {
+			dish_id: dish.id,
+			quantity: 2,
+		});
+		expect(c.reply()).toMatch(/haan/);
+		expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
+	});
+	it.each([true, false])(
+		"validates the replacement before a single swap, matching=%s",
+		async (ok) => {
+			const c = client();
+			c.call
+				.mockResolvedValueOnce({
+					...cart,
+					items: [{ ...cart.items[0], restaurant_id: "R1" }],
+				})
+				.mockResolvedValueOnce({
+					dishes: [
+						{
+							...dish,
+							id: "other",
+							name: "Vada Pav",
+							restaurant_id: "R1",
+							allergens: ok ? [] : ["peanut"],
+						},
+					],
+				});
+			await runAgent({
+				...ctx,
+				...c,
+				message: "swap pav bhaji for vada pav",
+				history: [{ role: "user", text: "no peanuts" }],
+			});
+			expect(c.call.mock.calls.map(([name]) => name)).toEqual([
+				"view_cart",
+				"get_menu",
+				...(ok ? ["swap_cart_item", "preview_order"] : []),
+			]);
+		},
+	);
+	it("checks the usual dish against today's catalogue, ignoring cancellations", async () => {
+		const c = client();
+		c.call.mockResolvedValueOnce({
+			orders: [{ status: "CANCELLED", items: [{ dish_id: "other" }] }, cart],
+		});
+		await runAgent({ ...ctx, ...c, message: "order my usual" });
+		expect(c.call).toHaveBeenCalledWith(
+			"search_restaurants",
+			expect.objectContaining({ query: dish.id }),
+		);
+		expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
+	});
+	it("uses one Gemini search turn without offering mutation tools", async () => {
+		vi.stubEnv("GEMINI_API_KEY", "test");
+		vi.stubEnv("GEMINI_MODEL", "one-search");
+		const fetcher = vi.fn(async (_url: string, opts: { body: string }) => {
+			expect(
+				JSON.parse(opts.body).tools[0].functionDeclarations.map(
+					(x: { name: string }) => x.name,
+				),
+			).toEqual(["search_restaurants"]);
+			return new Response(
+				"data: " +
+					JSON.stringify({
+						candidates: [
+							{
+								content: {
+									parts: [
+										{
+											functionCall: {
+												name: "search_restaurants",
+												args: { query: "dosa" },
+											},
+										},
+									],
+								},
+							},
+						],
+					}) +
+					"\n\n",
+			);
+		});
+		vi.stubGlobal("fetch", fetcher);
+		const c = client();
+		await runAgent({
+			...ctx,
+			...c,
+			tools: [
+				"search_restaurants",
+				"clear_cart",
+				"cancel_order",
+				"place_order",
+			].map((name) => ({ name, inputSchema: { type: "object" } })),
+		});
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		expect(c.call).toHaveBeenCalledWith(
+			"search_restaurants",
+			expect.objectContaining({ query: "pav bhaji" }),
+		);
+		expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
+	});
+});
+
+it("selects a genuinely milder same-restaurant swap without dropping restrictions", async () => {
+	const c = client();
+	const line = {
+		...cart.items[0],
+		name: "Chilli Paneer",
+		restaurant_id: "R1",
+		spice_level: 5,
+	};
+	const milder = {
+		...line,
+		id: "D2",
+		name: "Veg Manchurian",
+		spice_level: 3,
+		dish_id: "D2",
+	};
+	c.call
+		.mockResolvedValueOnce({ ...cart, items: [line] })
+		.mockResolvedValueOnce({
+			dishes: [
+				{ ...milder, id: "unsafe", allergens: ["peanut"] },
+				{ ...milder, id: "hot", spice_level: 5 },
+				milder,
+			],
+		})
+		.mockResolvedValueOnce({ ...cart, items: [milder] })
+		.mockResolvedValueOnce({ ...pending, items: [milder] });
+	await runAgent({
+		...ctx,
+		...c,
+		message: "swap the paneer for something less spicy",
+		history: [{ role: "user", text: "spicy under 300, no peanuts" }],
+	});
+	expect(c.call).toHaveBeenCalledWith("swap_cart_item", {
+		dish_id: line.dish_id,
+		replacement_id: "D2",
+	});
+	expect(c.reply()).toContain("Reply yes");
 });

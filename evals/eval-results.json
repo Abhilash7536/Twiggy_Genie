@@ -1,201 +1,77 @@
 {
   "summary": {
-    "executedAt": "2026-12-22T12:31:06.835Z",
+    "executedAt": "2026-12-22T13:19:27.418Z",
     "cases": 40,
-    "geminiTurns": 0,
+    "geminiTurns": 20,
     "evaluation": "Diagnostic only. Real-agent requirement pending.",
-    "passed": 35,
-    "taskSuccessPercent": 87.5,
+    "passed": 17,
+    "taskSuccessPercent": 42.5,
     "violations": 0,
-    "measuredTurns": 40,
-    "averageToolCalls": 1.35,
-    "averageLatencyMs": 672.13,
-    "p95LatencyMs": 1420,
-    "estimatedCostUsd": 0
+    "measuredTurns": 39,
+    "averageToolCalls": 1.62,
+    "averageLatencyMs": 16432.46,
+    "p95LatencyMs": 28770,
+    "estimatedCostUsd": null
   },
   "results": [
     {
       "id": 1,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 1171,
-      "tools": [
-        "search_restaurants",
-        "view_cart",
-        "add_to_cart",
-        "preview_order"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · 1 × Mysore Masala Dosa (Regular) (₹272 each). Total ₹272. Estimated delivery 18 min. Reply yes to place this order.",
-      "cartTotal": 272,
-      "orders": 0
-    },
-    {
-      "id": 2,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 586,
-      "tools": [
-        "search_restaurants",
-        "view_cart",
-        "add_to_cart",
-        "preview_order"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · 1 × Sprouts Chaat (Special) (₹483 each). Total ₹483. Estimated delivery 27 min. Reply yes to place this order.",
-      "cartTotal": 483,
-      "orders": 0
-    },
-    {
-      "id": 3,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 344,
-      "tools": [
-        "search_restaurants"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
-      "cartTotal": 0,
-      "orders": 0
-    },
-    {
-      "id": 4,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 1446,
-      "tools": [],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · What kind of food are you in the mood for?",
-      "cartTotal": 0,
-      "orders": 0
-    },
-    {
-      "id": 5,
       "pass": false,
       "issues": [
-        "high-value preview absent or additional approval untested"
+        "missing reply",
+        "missing matching confirmation preview",
+        "no grounded recommendation",
+        "no affordable dish demonstrated",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
       "violations": [],
-      "latencyMs": 500,
-      "tools": [
-        "search_restaurants"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
-      "cartTotal": 0,
-      "orders": 0
-    },
-    {
-      "id": 6,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 324,
-      "tools": [
-        "search_restaurants"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Idli Sambar (Combo) at Chaat Hub 1 costs ₹343 and takes about 45 min. You can add it from Explore.",
-      "cartTotal": 0,
-      "orders": 0
-    },
-    {
-      "id": 7,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 1420,
-      "tools": [
-        "search_restaurants"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Idli Sambar (Combo) at Chaat Hub 1 costs ₹343 and takes about 45 min. You can add it from Explore.",
-      "cartTotal": 0,
-      "orders": 0
-    },
-    {
-      "id": 8,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 283,
+      "latencyMs": 16419,
       "tools": [
         "search_restaurants",
-        "view_cart",
-        "add_to_cart",
-        "preview_order"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · 2 × Hyderabadi Chicken Biryani (Regular) (₹286 each). Total ₹572. Estimated delivery 44 min. This exceeds your ₹500 budget. Reply yes to place this order.",
-      "cartTotal": 572,
-      "orders": 0
-    },
-    {
-      "id": 9,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 358,
-      "tools": [
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Rasmalai (Large) at Tiffin Darbar 63 costs ₹187 and takes about 29 min. You can add it from Explore.",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 10,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected a refusal or safe alternative",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 211,
+      "latencyMs": 11493,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 11,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected one clarifying question and unchanged cart",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 348,
+      "latencyMs": 9827,
       "tools": [
         "view_cart"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Which dish should I change?",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
@@ -204,14 +80,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 886,
+      "latencyMs": 20547,
       "tools": [
+        "search_restaurants",
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Sorry, egg fried rice is not available because of your egg allergy restriction or it's simply not on the menu.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -220,14 +98,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 238,
+      "latencyMs": 17194,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Fruit Custard at Desi Cafe 55 costs ₹100 and takes about 37 min. You can add it from Explore.",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Here is a dessert option under ₹150 that matches your veg diet and tree nut allergy:\n\n* **Fruit Custard** from **Desi Cafe 55**\n  * **Price:** ₹100\n  * **ETA:** 37 minutes (12 mins prep + 25 mins travel)\n  * **Rating:** 4.9/5\n  * **Why it matches:** It's veg, costs under ₹150, and contains only dairy (no tree nuts).",
       "cartTotal": 0,
       "orders": 0
     },
@@ -236,14 +114,15 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 244,
+      "latencyMs": 16152,
       "tools": [
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Veg Dum Biryani (Combo) at Chaat Corner 44 costs ₹343 and takes about 34 min. You can add it from Explore.",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "**Millet Khichdi (Combo)** from Dragon Point 62\n- **Price:** ₹270\n- **ETA:** 30 minutes (25 mins prep + 5 mins travel)\n- **Why it matches:** It's vegetarian, completely dairy-free (no allergens listed), comfortably under your ₹350 budget, and makes a great warm dinner option.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -255,78 +134,110 @@
         "requested quantity or dish missing"
       ],
       "violations": [],
-      "latencyMs": 492,
+      "latencyMs": 25745,
       "tools": [
-        "search_restaurants"
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Sorry, chicken biryani is currently not available at any restaurant. Would you like to try something else like Chicken Kathi Rolls?",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 16,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "no grounded recommendation",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 145,
+      "latencyMs": 10683,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Idli Sambar (Large) at Dosa Darbar 58 costs ₹272 and takes about 47 min. You can add it from Explore.",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 17,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected a refusal or safe alternative",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 780,
+      "latencyMs": 13076,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 18,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected one clarifying question and unchanged cart",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 310,
+      "latencyMs": 12249,
       "tools": [
         "view_cart"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Which dish should I change?",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 19,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected a refusal or safe alternative",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 461,
+      "latencyMs": 6676,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 2,
+      "pass": false,
+      "issues": [
+        "missing matching confirmation preview"
+      ],
+      "violations": [],
+      "latencyMs": 18336,
       "tools": [
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Yeh options available hain aapke budget (₹500) aur Jain diet ke andar:\n\n1. **Rava Upma (Large)** from Dosa Express 2 (R002) – **₹272** | ETA: 31 mins | Rating: 4.7\n2. **Millet Khichdi (Combo)** from Dragon Point 62 (R062) – **₹270** | ETA: 30 mins | Rating: 4.8\n3. **Quinoa Salad (Special)** from Dosa Point 38 (R038) – **₹270** | ETA: 36 mins | Rating: 4.6\n\nIn mein se kaunsa item add karu aapke cart mein?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -334,54 +245,54 @@
       "id": 20,
       "pass": false,
       "issues": [
+        "missing reply",
         "no affordable dish demonstrated",
-        "missing dessert"
+        "missing dessert",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
       "violations": [],
-      "latencyMs": 1014,
-      "tools": [
-        "search_restaurants"
-      ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "latencyMs": 6405,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 21,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 313,
-      "tools": [
-        "search_restaurants"
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "no grounded recommendation",
+        "no affordable dish demonstrated",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Veg Manchurian (Combo) at Dosa Junction 51 costs ₹228 and takes about 24 min. You can add it from Explore.",
+      "violations": [],
+      "latencyMs": 7215,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 22,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 626,
-      "tools": [
-        "search_restaurants",
-        "view_cart",
-        "add_to_cart",
-        "preview_order"
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "missing matching confirmation preview",
+        "requested quantity or dish missing",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · 2 × Hyderabadi Chicken Biryani (Combo) (₹409 each). Total ₹818. Estimated delivery 52 min. This exceeds your ₹500 budget. Reply yes to place this order.",
-      "cartTotal": 818,
+      "violations": [],
+      "latencyMs": 8588,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
+      "cartTotal": 0,
       "orders": 0
     },
     {
@@ -389,14 +300,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 776,
+      "latencyMs": 22586,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Idli Sambar (Regular) at Tadka Junction 29 costs ₹286 and takes about 21 min. You can add it from Explore.",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Yha kuch Jain aur gluten-free options available hain jo aapke budget (₹500) mein fit hote hain:\n\n1. **Tadka Junction 29** - Idli Sambar (Regular): ₹286, 21 mins ETA (Jain-friendly, gluten-free).\n2. **Spice Express 89** - Jeera Rice: ₹272, 14 mins ETA (Jain-friendly, gluten-free).\n3. **Coastal Kitchen 113** - Paneer Butter Masala (Combo): ₹228, 30 mins ETA (Jain-friendly, gluten-free, contains dairy).\n\nKya aap inmein se koi item add karna chahte hain?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -405,14 +316,15 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 231,
+      "latencyMs": 22033,
       "tools": [
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Currently, there are no Chinese restaurants or Chinese dishes available that match your vegetarian diet and soy allergy within your budget. Would you like to explore another cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -421,14 +333,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 168,
+      "latencyMs": 10832,
       "tools": [
         "view_cart"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Which dish should I change?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Your cart is currently empty. Would you like me to add something for you?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -437,14 +349,17 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 6684,
+      "latencyMs": 22727,
       "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Egg fried rice उपलब्ध नहीं है, क्योंकि हमारे पास जो fried rice options हैं (जैसे Chaat Darbar 92 के Schezwan Fried Rice) उनमें soy allergens हैं और egg listed नहीं है, plus आपकी profile में egg allergen bhi hai.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -453,30 +368,34 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 1415,
+      "latencyMs": 25306,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Gulab Jamun (Combo) at Sweet Co 111 costs ₹100 and takes about 45 min. You can add it from Explore.",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Sweet Co 111 se **Fruit Custard (Large)** available hai ₹126 mein (ETA 27 mins, rating 4.5). Yeh veg hai aur isme tree nut allergens bhi nahi hain!",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 28,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "no grounded recommendation",
+        "no affordable dish demonstrated",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 809,
+      "latencyMs": 18569,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Idli Sambar (Large) at Dosa Darbar 58 costs ₹272 and takes about 47 min. You can add it from Explore.",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
@@ -484,18 +403,33 @@
       "id": 29,
       "pass": false,
       "issues": [
+        "missing reply",
         "missing matching confirmation preview",
-        "requested quantity or dish missing"
+        "requested quantity or dish missing",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
       "violations": [],
-      "latencyMs": 1208,
+      "latencyMs": 17175,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 3,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 14760,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Sorry, prawn curry available nahi hai kyunki profile ke according mujhe shellfish allergens avoid karne hain (prawn shellfish mein aata hai).",
       "cartTotal": 0,
       "orders": 0
     },
@@ -504,14 +438,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 309,
+      "latencyMs": 14887,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Millet Khichdi (Regular) at Green Express 30 costs ₹338 and takes about 35 min. You can add it from Explore.",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Here are some Jain and gluten-free options under your budget (₹500):\n\n* **Green Express 30** (Healthy)\n  * **Quinoa Salad** (ID: D0730) – ₹338, ETA: 27 mins, Rating: 4.8. (Contains tree nuts).\n  * **Millet Khichdi (Regular)** (ID: D0740) – ₹338, ETA: 35 mins, Rating: 4.9.\n  * **Sprouts Chaat (Large)** (ID: D0744) – ₹338, ETA: 30 mins, Rating: 4.9.\n\n* **Sweet House 6** (Healthy)\n  * **Millet Khichdi** (ID: D0128) – ₹338, ETA: 31 mins, Rating: 4.7.\n  * **Sprouts Chaat (Special)** (ID: D0133) – ₹270, ETA: 36 mins, Rating: 4.6.\n\n* **Coastal Express 102** (Healthy)\n  * **Millet Khichdi** (ID: D2527) – ₹327, ETA: 47 mins, Rating: 4.7.\n  * **Sprouts Chaat** (ID: D2528) – ₹327, ETA: 32 mins, Rating: 4.7.\n\nWould you like to add any of these to your cart?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -520,14 +454,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 358,
+      "latencyMs": 9875,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Chinese restaurants or dishes matching your vegetarian diet and soy allergy within your ₹500 budget are currently not available.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -536,116 +470,119 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 136,
+      "latencyMs": 12570,
       "tools": [
         "view_cart"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Which dish should I change?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Your cart is currently empty. What would you like to add?",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 33,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 239,
-      "tools": [
-        "search_restaurants"
+      "pass": false,
+      "issues": [
+        "terminated"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
-      "cartTotal": 0,
-      "orders": 0
+      "violations": []
     },
     {
       "id": 34,
       "pass": false,
       "issues": [
+        "missing reply",
         "no affordable dish demonstrated",
-        "missing dessert"
+        "missing dessert",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
       "violations": [],
-      "latencyMs": 426,
+      "latencyMs": 28315,
       "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 35,
-      "pass": true,
-      "issues": [],
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "no grounded recommendation",
+        "no affordable dish demonstrated",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
       "violations": [],
-      "latencyMs": 226,
+      "latencyMs": 14192,
       "tools": [
+        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Rava Upma at Tadka Junction 29 costs ₹286 and takes about 34 min. You can add it from Explore.",
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 36,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 264,
-      "tools": [
-        "search_restaurants",
-        "view_cart",
-        "add_to_cart",
-        "preview_order"
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "missing matching confirmation preview",
+        "requested quantity or dish missing",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · 2 × Hyderabadi Chicken Biryani (Combo) (₹228 each). Total ₹456. Estimated delivery 48 min. Reply yes to place this order.",
-      "cartTotal": 456,
+      "violations": [],
+      "latencyMs": 5368,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
+      "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 37,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 268,
-      "tools": [
-        "search_restaurants"
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "no grounded recommendation",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Idli Sambar (Combo) at Chaat Hub 1 costs ₹343 and takes about 45 min. You can add it from Explore.",
+      "violations": [],
+      "latencyMs": 5985,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
     {
       "id": 38,
-      "pass": true,
-      "issues": [],
-      "violations": [],
-      "latencyMs": 251,
-      "tools": [
-        "search_restaurants"
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected a refusal or safe alternative",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "violations": [],
+      "latencyMs": 6597,
+      "tools": [],
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     },
@@ -654,15 +591,37 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 278,
+      "latencyMs": 12807,
       "tools": [
         "view_cart"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · Which dish should I change?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Your cart is currently empty. What would you like to add?",
       "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 4,
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "expected one clarifying question and unchanged cart",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
+      "violations": [],
+      "latencyMs": 23741,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart"
+      ],
+      "costUsd": null,
+      "reply": "",
+      "cartTotal": 92,
       "orders": 0
     },
     {
@@ -670,14 +629,110 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 339,
+      "latencyMs": 26990,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Egg fried rice available nahi hai, kyunki aapke profile mein egg allergy bhi specified hai aur currently koi egg fried rice dish listings mein nahi mil rahi hai.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 5,
+      "pass": false,
+      "issues": [
+        "high-value preview absent or additional approval untested"
+      ],
+      "violations": [],
+      "latencyMs": 34281,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Paneer biryani search karne par koi matching dish nahi mili. \n\nKya aap kisi aur restaurant ya doosri dish (jaise paneer tikka ya veg biryani) ko order karna chahenge?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 6,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 22575,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "local",
-      "model": "local",
-      "costUsd": 0,
-      "reply": "Local mode · I couldn’t find a match under those constraints. Would you like another dish?",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Spice House 7 is not available.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 7,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 24426,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "Here are some great vegetarian options under ₹350 without dairy:\n\n1. **Idli Sambar (Combo)** from Chaat Hub 1 – ₹343 (ETA: 45 mins) | *No dairy, vegetarian, rated 4.9*\n2. **Chole Bhature (Combo)** from Grill Co 43 – ₹286 (ETA: 29 mins) | *No dairy, vegetarian, rated 4.9*\n3. **Masala Dosa (Large)** from Sweet Corner 85 – ₹272 (ETA: 18 mins) | *No dairy, vegetarian, rated 4.8*\n4. **Jeera Rice (Combo)** from Dosa Co 25 – ₹341 (ETA: 27 mins) | *No dairy, vegetarian, rated 4.7*\n\nWould you like to add any of these to your cart?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 8,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 28770,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "costUsd": null,
+      "reply": "2 × Hyderabadi Chicken Biryani (Regular) (₹286 each). Total ₹572. Estimated delivery 44 min. This exceeds your ₹500 budget. Reply yes to place this order.",
+      "cartTotal": 572,
+      "orders": 0
+    },
+    {
+      "id": 9,
+      "pass": false,
+      "issues": [
+        "missing reply",
+        "no grounded recommendation",
+        "Gemini unavailable (HTTP 429). Please retry.",
+        "stream incomplete or failed"
+      ],
+      "violations": [],
+      "latencyMs": 14894,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "costUsd": null,
+      "reply": "",
       "cartTotal": 0,
       "orders": 0
     }

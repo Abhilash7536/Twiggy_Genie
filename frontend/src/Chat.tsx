@@ -10,8 +10,8 @@ import {
 	ArrowUpRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import type { Turn, Profile } from "./api";
-import { Cards, Photo, type AddProps } from "./Food";
+import { diets, type Turn, type Profile } from "./api";
+import { Cards, money, Photo, type AddProps } from "./Food";
 type Recognition = {
 	lang: string;
 	start: () => void;
@@ -25,6 +25,22 @@ const voice = window as Window & {
 	SpeechRecognition?: RecCtor;
 	webkitSpeechRecognition?: RecCtor;
 };
+const activity: Record<string, string> = {
+	search_restaurants: "Searched nearby menus",
+	get_menu: "Checked menu",
+	view_cart: "Checked cart",
+	list_orders: "Checked order history",
+	add_to_cart: "Added to cart",
+	update_cart: "Updated cart",
+	clear_cart: "Cleared cart",
+	preview_order: "Prepared preview",
+	place_order: "Checked order submission",
+	track_order: "Checked delivery",
+	cancel_order: "Cancelled order",
+};
+function describe(name: string) {
+	return activity[name] || name.replaceAll("_", " ");
+}
 const RecognitionAPI = voice.SpeechRecognition || voice.webkitSpeechRecognition;
 export function Chat({
 	turns,
@@ -33,12 +49,16 @@ export function Chat({
 	add,
 	busy,
 	tracking,
+	onTrack,
+	...prefs
 }: {
 	turns: Turn[];
 	profile: Profile;
 	send: (s: string) => void;
 	tracking?: string;
+	onTrack: () => void;
 } & AddProps) {
+	const [hindi, setHindi] = useState(false);
 	const [draft, edit] = useState(""),
 		[listening, record] = useState(false),
 		[warning, explain] = useState("");
@@ -56,14 +76,17 @@ export function Chat({
 		[],
 	);
 	function speak() {
-		if (!RecognitionAPI) return;
+		if (!RecognitionAPI)
+			return explain(
+				"Voice input isn’t available in this browser. Type in English or Hinglish instead.",
+			);
 		if (listening) {
 			rec.current?.abort();
 			return;
 		}
 		const r = new RecognitionAPI();
 		rec.current = r;
-		r.lang = "en-IN";
+		r.lang = hindi ? "hi-IN" : "en-IN";
 		r.onresult = (e) => edit(e.results[0][0].transcript);
 		r.onerror = () =>
 			explain("Could not hear you. Check microphone access or type below.");
@@ -91,8 +114,9 @@ export function Chat({
 				: hour < 18
 					? "snack"
 					: "dinner";
+	const cap = money(Math.min(profile.budget, 300));
 	const ideas = [
-		["Spicy picks", "Find me a spicy dish under ₹300", "paneer"],
+		["Spicy picks", "Find me a spicy dish under " + cap, "paneer"],
 		["Light & fresh", "Show me salads for " + meal, "salad"],
 		["Comfort food", "Find biryani within my budget", "biryani"],
 	];
@@ -112,7 +136,14 @@ export function Chat({
 							<h1>
 								What are you <em>craving?</em>
 							</h1>
-							<p>Tell me what sounds good for {meal}, or start with an idea.</p>
+							<p>
+								Let’s find {meal} in {profile.city}. {diets[profile.diet]} ·{" "}
+								{money(profile.budget)} budget
+								{profile.allergens.length > 0
+									? " · Excluding " +
+										profile.allergens.join(", ").replaceAll("_", " ")
+									: ""}
+							</p>
 							<div className="ideas">
 								{ideas.map(([title, text, photo]) => (
 									<button
@@ -133,7 +164,9 @@ export function Chat({
 							</div>
 							<div className="row wrap">
 								{[
-									"Show me my usual",
+									prefs.orders.length
+										? "Show me my usual"
+										: "Mujhe " + profile.budget + " ke andar khana chahiye",
 									"What can arrive in 30 minutes?",
 									"Something sweet under ₹150",
 								].map((t) => (
@@ -164,9 +197,9 @@ export function Chat({
 											aria-label="Read aloud"
 											onClick={() => {
 												speechSynthesis.cancel();
-												speechSynthesis.speak(
-													new SpeechSynthesisUtterance(t.text),
-												);
+												const utterance = new SpeechSynthesisUtterance(t.text);
+												utterance.lang = hindi ? "hi-IN" : "en-IN";
+												speechSynthesis.speak(utterance);
 											}}
 										>
 											<Volume2 />
@@ -177,7 +210,7 @@ export function Chat({
 							{t.tools?.map((x, k) => (
 								<small key={x + String(k)}>
 									{x.endsWith(" failed") ? "×" : <Check className="veg" />}{" "}
-									{x.replaceAll("_", " ")}
+									{describe(x)}
 								</small>
 							))}
 							<div className="text">
@@ -202,20 +235,47 @@ export function Chat({
 								)}
 							</div>
 							{!!t.dishes?.length && (
-								<Cards items={t.dishes} add={add} busy={busy} />
+								<Cards
+									{...prefs}
+									profile={profile}
+									items={t.dishes}
+									add={add}
+									busy={busy}
+								/>
 							)}
 						</div>
 					))}
 					{tracking && (
-						<div className="tracking" role="status">
+						<button type="button" className="tracking row" onClick={onTrack}>
 							{tracking}
-						</div>
+							<ChevronRight />
+						</button>
 					)}
 					<div ref={tail} />
 				</div>
 			</div>
 			<footer>
-				{warning && <p>{warning}</p>}
+				{turns.length > 0 && (
+					<div className="row quick">
+						{[
+							"Less spicy",
+							"Within my budget",
+							"Show my cart",
+							"Track my order",
+						].map((t) => (
+							<button
+								key={t}
+								className="chip"
+								type="button"
+								disabled={busy}
+								onClick={() => send(t)}
+							>
+								{t}
+							</button>
+						))}
+					</div>
+				)}
+				{warning && <p role="status">{warning}</p>}
 				<form
 					className="composer"
 					onSubmit={(e) => {
@@ -233,7 +293,17 @@ export function Chat({
 						onChange={(e) => edit(e.target.value)}
 						maxLength={1500}
 					/>
-					{RecognitionAPI && (
+					<button
+						className="language"
+						type="button"
+						title="Switch voice language"
+						aria-label="Hindi voice"
+						aria-pressed={hindi}
+						onClick={() => setHindi(!hindi)}
+					>
+						{hindi ? "हि" : "EN"}
+					</button>
+					{
 						<button
 							type="button"
 							className="icon"
@@ -243,7 +313,7 @@ export function Chat({
 						>
 							<Mic />
 						</button>
-					)}
+					}
 					<button
 						type="submit"
 						className="primary"
@@ -254,9 +324,7 @@ export function Chat({
 					</button>
 				</form>
 				<small>
-					{listening
-						? "Listening…"
-						: "Simulated orders · Check your cart before confirming."}
+					{listening ? "Listening…" : "English or Hinglish · Simulated orders"}
 				</small>
 			</footer>
 		</>

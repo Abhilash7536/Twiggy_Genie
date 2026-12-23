@@ -79,6 +79,11 @@ export const registry: Record<string, ReturnType<typeof tool>> = {
 		{ dish_id, quantity: quantity.optional() },
 		cart,
 	),
+	swap_cart_item: tool(
+		"Replace a cart item with another dish from the same restaurant, keeping quantity.",
+		{ dish_id, replacement_id: id },
+		cart,
+	),
 	update_cart: tool(
 		"Set absolute quantity. Zero removes the item.",
 		{ dish_id, quantity: number.int().min(0).max(100) },

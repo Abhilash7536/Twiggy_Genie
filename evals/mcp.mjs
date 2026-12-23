@@ -45,6 +45,11 @@ try {
 		confirmation_id: (await call("preview_order")).confirmation_id,
 	});
 	const old = await preview();
+	await call(
+		"swap_cart_item",
+		{ dish_id: item.dish_id, replacement_id: "D0002" },
+		true,
+	);
 	await call("place_order", old, true, b);
 	await call("update_cart", { ...item, quantity: 7 });
 	await call("place_order", old, true);

@@ -51,13 +51,14 @@ export async function init() {
 			);
 		}
 	}
-	const ddl = readFileSync(
-		new URL(
-			"../supabase/migrations/20261222121640_commerce.sql",
-			import.meta.url,
-		),
-		"utf8",
-	);
+	const ddl = ["20261222121640_commerce.sql", "20261222121641_group_orders.sql"]
+		.map((name) =>
+			readFileSync(
+				new URL("../supabase/migrations/" + name, import.meta.url),
+				"utf8",
+			),
+		)
+		.join("\n");
 	if (local)
 		await local.transaction(async (tx) => {
 			await tx.exec(ddl);
