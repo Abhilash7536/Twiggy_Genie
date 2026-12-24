@@ -32,6 +32,7 @@ async function call(name, args = {}, reject = false, c = a) {
 }
 try {
 	const tools = (await a.listTools()).tools;
+	assert(tools.some((t) => t.name === "swap_cart_item"));
 	assert(tools.every((t) => t.inputSchema && t.outputSchema));
 	console.log(tools.length, "typed tools");
 	await call("search_restaurants", { max_price: 400 });

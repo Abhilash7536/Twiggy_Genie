@@ -8,7 +8,7 @@
 | Agent | Live test profiles and chat. See evals/eval-results.md and the run notes in README.md | Quotas and free-form language can change responses. |
 | Guardrails | Diet, allergens, ownership, injected content, cart edits, approval expiry, replay and over-budget checks | No blanket guarantee for hidden tests. |
 | Evaluation | Forty supplied first-turn tasks, compared with stored cart and order state. See evals/catalogue-audit.mjs | Five requested outcomes lack city inventory. Explain those cases during the walkthrough. |
-| Additional features | Demo checkout at desktop and mobile widths, browser tests for More and Saved, two-user host import, weather and tool discovery | Test microphone and read-aloud in your presentation browser. Speech support depends on device permissions. |
+| Additional features | Demo checkout at desktop and mobile widths, browser tests for direct navigation and Favourites, two-user host import, weather and tool discovery | Test microphone and read-aloud in your presentation browser. Speech support depends on device permissions. |
 | Engineering | GitHub, Railway, Supabase, tests and links in README | Check trial balance and health on the day of judging. Use a sample address. |
 
 ## Submission

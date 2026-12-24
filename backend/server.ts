@@ -1,4 +1,4 @@
-import { extras } from "./extras.ts";
+import { weatherRoute } from "./extras.ts";
 import { groupOrder } from "./group.ts";
 import { storageMode } from "./storage.ts";
 import express, { type Response, type ErrorRequestHandler } from "express";
@@ -105,7 +105,7 @@ app.post(
 		res.json(await groupOrder(res.locals.uid, req.body));
 	},
 );
-extras(app, connect);
+weatherRoute(app);
 app.get("/api/profile", async (_, res) => {
 	res.json({ profile: await getProfile(res.locals.uid) });
 });

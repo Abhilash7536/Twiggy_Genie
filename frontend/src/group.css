@@ -32,3 +32,23 @@
 .group-order .chip {
 	white-space: nowrap;
 }
+.group-order {
+	padding: clamp(16px, 3vw, 32px);
+	border: 1px solid var(--line);
+	background: linear-gradient(165deg, var(--warm), var(--panel) 200px);
+	border-radius: 24px;
+}
+.group-order h1 {
+	margin: 0;
+}
+.group-order h1 svg.lucide {
+	width: 36px;
+	height: 36px;
+}
+.group-order > .primary {
+	justify-self: start;
+	margin-top: 8px;
+}
+.group-order .group-menu {
+	padding-right: 6px;
+}

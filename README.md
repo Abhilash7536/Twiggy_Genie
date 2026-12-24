@@ -2,11 +2,11 @@
 
 Simulated food ordering through a web chat and an authenticated remote Model Context Protocol server. Uses the original India AI Open catalogue with 120 restaurants and 3,000 dishes. No payment or physical delivery takes place.
 
-[Open Twiggy Genie](https://twiggy-genie-production-7ae01097.up.railway.app) · [MCP setup](docs/MCP_SETUP.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Guardrails](docs/GUARDRAILS.md) · [Walkthrough](WALKTHROUGH.md)
+[Open Twiggy Genie](https://twiggy-genie-production-7ae01097.up.railway.app) · [MCP setup](docs/MCP_SETUP.md) · [Evaluation report](evals/eval-results.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Guardrails](docs/GUARDRAILS.md) · [Walkthrough](WALKTHROUGH.md)
 
 Remote Streamable HTTP endpoint `https://twiggy-genie-production-7ae01097.up.railway.app/mcp`. Obtain a fresh bearer token using the evaluator example below.
 
-Select **Try demo** for a separate test account. Ask Genie for a meal, inspect the tool calls and review the cart before confirming. **More** includes group invitations, weather suggestions, an MCP client and the published results. Voice input and read-aloud depend on browser support.
+Select **Try demo** for a separate test account. Ask Genie for a meal, inspect the tool calls and review the cart before confirming. Open **Explore** for menus and weather-based suggestions. Tap a heart to keep a dish in **Favourites** (Saved on mobile). Choose **Group order** to share an invitation. Use the city selector for preferences. Voice input and read-aloud depend on browser support.
 
 ![Twiggy Genie demo](docs/screenshots/landing.webp)
 
@@ -41,6 +41,8 @@ Browser cart -> /api/tools/:name ---------------> commerce transactions
 ```
 
 ## Try the evaluator contract
+
+Reviewers can use MCP Inspector or the [official SDK test](evals/mcp.mjs) to inspect tool schemas and run the ordering flow. The web chat shows the actions taken for each request. The [evaluation files](evals/README.md) stay in this repository.
 
 Run in Bash. For a local server set BASE to http://localhost:3000.
 

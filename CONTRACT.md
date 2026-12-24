@@ -27,5 +27,5 @@ Additional routes and tools
 - swap_cart_item({dish_id,replacement_id}) atomically replaces an existing item from the same restaurant and preserves quantity.
 - search_restaurants also accepts dish_ids (up to 100) for saved item lookups before pagination.
 - POST /api/group accepts create, view, set, close and import actions. See backend/group.ts for the discriminated union.
-- GET /api/weather returns current city weather or null. POST /api/lab accepts a demo token and one of list, search_restaurants, get_menu or view_cart as method.
+- GET /api/weather returns current city weather or null.
 - SSE profile events report city changes. Suggestions events carry filtered dishes. Clients display tool activity separately from recommendations.

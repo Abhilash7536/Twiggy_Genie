@@ -1,4 +1,5 @@
 import { Clock, Star, Plus, Heart, ChevronRight, Search } from "lucide-react";
+import { WeatherPick } from "./Extras";
 import { useState, useEffect } from "react";
 import {
 	message,
@@ -137,9 +138,16 @@ export function Cards({
 export function Explore({
 	client,
 	viewer,
+	favourites,
+	browse,
 	...props
-}: { client: Api; viewer: string } & AddProps) {
-	const [filter, choose] = useState("All");
+}: {
+	client: Api;
+	viewer: string;
+	favourites: boolean;
+	browse: () => void;
+} & AddProps) {
+	const [filter, choose] = useState(favourites ? "Saved" : "All");
 	const viewedKey = "viewed:" + viewer + ":" + props.profile.city;
 	const [viewed, remember] = useState<string[]>(() => {
 		try {
@@ -164,6 +172,7 @@ export function Explore({
 		[error, fail] = useState(""),
 		[retry, again] = useState(200);
 	useEffect(() => {
+		if (filter === "Saved" && !props.saved.length) return;
 		let active = true;
 		set(undefined);
 		fail("");
@@ -225,6 +234,17 @@ export function Explore({
 					?.filter((d) => ids.includes(d.id))
 					.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
 			: data?.dishes;
+	if (favourites && !props.saved.length)
+		return (
+			<div className="saved-empty">
+				<Heart className="accent" />
+				<h1>Save your favourites</h1>
+				<p>Tap the heart on a dish to find it here next time.</p>
+				<button className="primary" type="button" onClick={browse}>
+					Explore restaurants <ChevronRight />
+				</button>
+			</div>
+		);
 	return (
 		<>
 			{menu && (
@@ -232,21 +252,27 @@ export function Explore({
 					← Back to restaurants
 				</button>
 			)}
-			<h1>{menu?.name || "Explore restaurants"}</h1>
+			<h1>
+				{menu?.name || (favourites ? "Your favourites" : "Explore restaurants")}
+			</h1>
 			{!menu && (
 				<div className="search">
 					<Search />
 					<input
 						aria-label="Search the catalogue"
-						placeholder="Search by restaurant, dish or cuisine"
+						placeholder={
+							favourites
+								? "Search your favourites"
+								: "Search by restaurant, dish or cuisine"
+						}
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
 					/>
 				</div>
 			)}
-			{!menu && (
+			{!menu && !favourites && (
 				<div className="row wrap mt-4">
-					{["All", "In budget", "≤ 30 min", "Saved", "Recent"].map((label) => (
+					{["All", "In budget", "≤ 30 min", "Recent"].map((label) => (
 						<button
 							type="button"
 							className="chip"
@@ -259,6 +285,14 @@ export function Explore({
 					))}
 				</div>
 			)}
+			{!menu && !query && filter === "All" && (
+				<WeatherPick
+					client={client}
+					profile={props.profile}
+					add={props.add}
+					busy={props.busy}
+				/>
+			)}
 			{error ? (
 				<button type="button" onClick={() => again(retry === 200 ? 0 : 200)}>
 					{error} · Retry
@@ -269,7 +303,7 @@ export function Explore({
 				<>
 					{!menu && (query.trim() || filter !== "All") && !!dishes?.length && (
 						<>
-							<h2>Matching dishes</h2>
+							{!favourites && <h2>Matching dishes</h2>}
 							<Cards items={ids ? dishes : dishes.slice(0, 8)} {...props} />
 						</>
 					)}
@@ -322,7 +356,7 @@ export function Explore({
 					{!dishes?.length && (ids || !data.restaurants?.length || menu) && (
 						<p>
 							{filter === "Saved"
-								? "Tap a heart to save a dish here."
+								? "No saved dishes match this search and your current preferences."
 								: filter === "Recent"
 									? "Your recently ordered dishes appear here."
 									: "No matches for your preferences."}{" "}

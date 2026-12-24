@@ -60,6 +60,3 @@ console.log(
 );
 const { current } = await request("weather", guest);
 console.log(current ? "Weather data returned" : "Time fallback active");
-const tools = await request("lab", guest, { method: "list" });
-assert(tools.some((t) => t.name === "swap_cart_item"));
-console.log("MCP lab passed");

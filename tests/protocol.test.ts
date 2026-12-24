@@ -131,19 +131,13 @@ test("distinguishes location, food and quantity changes", () => {
 	expect(chatCity("Please set my location to Chennai")?.city).toBe("Chennai");
 	expect(chatCity("do not change my location to Pune")).toBeUndefined();
 });
-test("lab allows only read samples via a demo session", async () => {
-	const { token } = (await request(app).post("/api/eval/token").send(profile))
-		.body;
-	const sample = (method: string) =>
-		request(app)
-			.post("/api/lab")
-			.set("Authorization", "Bearer " + token)
-			.send({ method });
-	await sample("place_order").expect(400);
-	expect(
-		(await sample("list").expect(200)).body.some(
-			(t: { name: string }) => t.name === "swap_cart_item",
-		),
-	).toBe(true);
-	expect((await sample("view_cart").expect(200)).body.total).toBe(0);
+test("the retired developer playground is unavailable even with a demo token", async () => {
+	const { token } = (
+		await request(app).post("/api/eval/token").send(profile).expect(200)
+	).body;
+	await request(app)
+		.post("/api/lab")
+		.set("Authorization", "Bearer " + token)
+		.send({ method: "list" })
+		.expect(404);
 });

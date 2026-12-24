@@ -14,4 +14,4 @@ Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY before building to enabl
 
 ## Smoke test
 
-Start the API and Vite, install Chromium via `npx playwright install chromium`, then run `npm run e2e`. Set CHROMIUM_PATH to use a compatible system browser. Set UI_URL to test a different host. Tests create fresh demo sessions and simulated orders on desktop and mobile.
+Start the API and Vite, install Chromium via `npx playwright install chromium`, then run `npm run e2e`. Set CHROMIUM_PATH to use a compatible system browser. Set UI_URL to test a different host. Tests create fresh demo sessions and simulated orders on desktop and mobile. Run `node frontend/tests/extras.mjs` for navigation, favourites, group invitations, weather picks and chat activity. Use [MCP Inspector](../docs/MCP_SETUP.md) for the technical walkthrough and [GitHub](../evals/eval-results.md) for the evaluation report.

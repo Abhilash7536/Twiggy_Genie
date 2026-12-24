@@ -105,10 +105,10 @@ export function Group({
 		: "";
 	return (
 		<section className="group-order">
-			<h2 className="row">
+			<h1 className="row">
 				<Users className="accent" />
 				Group order
-			</h2>
+			</h1>
 			{!room ? (
 				<>
 					<p>

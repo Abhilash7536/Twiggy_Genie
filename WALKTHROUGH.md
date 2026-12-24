@@ -6,7 +6,7 @@ Open the app, the GitHub repository, MCP Inspector and the evaluation report bef
 
 “Twiggy lets a person describe a meal and review a cart. A compatible external assistant can use the same ordering tools. The kitchen and delivery updates are a simulation.”
 
-Show Ask Genie, Explore, My orders and Preferences. Point out that restaurant inventory comes from the supplied files. Every photograph is illustrative. Mention one assumption, such as using a city centre for a test account without coordinates.
+Show Ask Genie, Explore, Favourites, My orders and Group order. On mobile the bottom bar labels Favourites as Saved. Use the city selector to open Preferences. In Explore, select Suggest a dish for a weather and time-based pick. Point out that restaurant inventory comes from the supplied files. Every photograph is illustrative. Mention one assumption, such as using a city centre for a test account without coordinates.
 
 ## 2–5 minutes · Show the data and identity
 

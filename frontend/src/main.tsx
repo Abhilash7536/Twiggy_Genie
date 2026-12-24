@@ -2,6 +2,10 @@ import { useCallback, useState, useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
 	Compass,
+	Heart,
+	Users,
+	ChevronDown,
+	RotateCcw,
 	LogOut,
 	MapPin,
 	Menu,
@@ -35,10 +39,10 @@ import {
 import { Login, Brand, Settings } from "./Account";
 import { Photo, Explore, money } from "./Food";
 import { Chat } from "./Chat";
-import { Extras } from "./Extras";
+import { Group } from "./Group";
 import { Theme } from "./Account";
 import { CopySummary, Progress, Expiry, Budget } from "./OrderTools";
-import { LayoutGrid, RotateCcw } from "lucide-react";
+
 import "./styles.css";
 
 function App() {
@@ -75,15 +79,22 @@ function App() {
 const nav = {
 	"Ask Genie": MessageCircle,
 	Explore: Compass,
+	Favourites: Heart,
 	"My orders": ReceiptText,
-	More: LayoutGrid,
+	"Group order": Users,
 	Preferences: SlidersHorizontal,
 };
 type Page = keyof typeof nav;
+const destinations = Object.keys(nav) as Page[];
+const shortLabels: Partial<Record<Page, string>> = {
+	Favourites: "Saved",
+	"My orders": "Orders",
+	"Group order": "Group",
+};
 const empty: Cart = { items: [], total: 0, eta_minutes: 0 };
 const statusText = (s: string) => s.replaceAll("_", " ").toLowerCase();
 const firstPage: Page = new URLSearchParams(location.search).has("group")
-	? "More"
+	? "Group order"
 	: "Ask Genie";
 function Workspace({
 	id,
@@ -132,6 +143,25 @@ function Workspace({
 		}
 	}
 	const dialog = useRef<HTMLDialogElement>(null);
+	const menuTrigger = useRef<HTMLButtonElement>(null);
+	const cartTrigger = useRef<HTMLButtonElement>(null);
+	useEffect(() => {
+		const desktop = matchMedia("(min-width: 1051px)");
+		const reset = () => toggle("");
+		desktop.addEventListener("change", reset);
+		return () => desktop.removeEventListener("change", reset);
+	}, []);
+	useEffect(() => {
+		if (!drawer) return;
+		const trigger =
+			drawer === "basket" ? cartTrigger.current : menuTrigger.current;
+		document
+			.querySelector<HTMLButtonElement>(
+				drawer === "basket" ? ".cart .panel-close" : ".sidebar .panel-close",
+			)
+			?.focus();
+		return () => trigger?.focus();
+	}, [drawer]);
 	function go(p: Page) {
 		show(p);
 		toggle("");
@@ -358,11 +388,39 @@ function Workspace({
 		(o) => !["DELIVERED", "CANCELLED"].includes(o.status),
 	);
 	const count = cart.items.reduce((n, d) => n + d.quantity, 0);
+	function navItem(label: Page, compact = false) {
+		const Icon = nav[label];
+		const selected = page === label;
+		const countSaved = label === "Favourites" && saved.length;
+		const title = compact ? (shortLabels[label] ?? label) : label;
+		return (
+			<button
+				type="button"
+				key={label}
+				className={compact ? "destination" : "navlink"}
+				aria-label={compact ? `Go to ${title}` : title}
+				aria-current={selected ? "page" : undefined}
+				disabled={!profile && label !== "Preferences"}
+				onClick={() => go(label)}
+			>
+				<span className="nav-glyph">
+					<Icon strokeWidth={selected ? 2.4 : 1.85} />
+				</span>
+				{title}
+				{!compact && !!countSaved && (
+					<span className="saved-count">{countSaved}</span>
+				)}
+				{label === "My orders" && active && (
+					<span className="order-indicator" title="Order in progress" />
+				)}
+			</button>
+		);
+	}
 	const close = (
 		<button
 			type="button"
 			aria-label="Close panel"
-			className="icon mobile"
+			className="icon mobile panel-close"
 			onClick={() => toggle("")}
 		>
 			<X />
@@ -371,34 +429,26 @@ function Workspace({
 	return (
 		<div className={"shell " + drawer}>
 			{!drawer && profile && (
-				<div className="quicknav mobile">
-					{Object.entries(nav).map(([label, Icon]) => (
-						<button
-							type="button"
-							key={label}
-							aria-label={"Go to " + label}
-							aria-current={page === label ? "page" : undefined}
-							onClick={() => go(label as Page)}
-						>
-							<Icon />
-							{label === "Preferences"
-								? "Profile"
-								: label === "My orders"
-									? "Orders"
-									: label}
-						</button>
-					))}
-				</div>
+				<nav className="quicknav mobile" aria-label="Quick navigation">
+					{destinations
+						.filter((label) => label !== "Preferences")
+						.map((label) => navItem(label, true))}
+				</nav>
 			)}
 			{drawer && (
 				<button
 					type="button"
 					aria-label="Dismiss panel"
+					tabIndex={-1}
 					className="scrim"
 					onClick={() => toggle("")}
 				/>
 			)}
-			<nav inert={drawer === "basket"} aria-label="Workspace">
+			<nav
+				className="sidebar"
+				inert={drawer === "basket"}
+				aria-label="Main navigation"
+			>
 				<div className="row justify-between">
 					<Brand />
 					{close}
@@ -424,35 +474,15 @@ function Workspace({
 				>
 					<SquarePen /> New chat
 				</button>
-				{Object.entries(nav).map(([label, Icon]) => (
-					<button
-						type="button"
-						className="navlink"
-						aria-current={page === label ? "page" : undefined}
-						key={label}
-						disabled={!profile && label !== "Preferences"}
-						onClick={() => go(label as Page)}
-					>
-						<Icon />
-						{label}
-					</button>
-				))}
-				<div className="recent">
-					{!!turns.length && (
-						<>
-							<small>Current chat</small>
-							<button
-								type="button"
-								className="navlink"
-								onClick={() => go("Ask Genie")}
-							>
-								<MessageCircle />
-								<span className="truncate">{turns[0].text}</span>
-							</button>
-						</>
-					)}
+				<div className="nav-set">
+					{destinations
+						.filter((label) => label !== "Preferences")
+						.map((label) => navItem(label))}
 				</div>
-				<Theme />
+				<div className="nav-bottom">
+					{navItem("Preferences")}
+					<Theme />
+				</div>
 				<div className="row account">
 					<span className="avatar">
 						{(current.name || email || "D")[0].toUpperCase()}
@@ -484,27 +514,32 @@ function Workspace({
 					<button
 						type="button"
 						aria-label="Open navigation"
+						ref={menuTrigger}
+						aria-expanded={drawer === "navigation"}
 						className="icon mobile"
 						onClick={() => toggle("navigation")}
 					>
 						<Menu />
 					</button>
-					<strong>{page}</strong>
+					<strong className="page-title">{page}</strong>
 					<button
 						type="button"
-						className="row ml-auto"
+						className="row ml-auto city-selector"
+						title="Change delivery preferences"
 						onClick={() => go("Preferences")}
 					>
 						<MapPin className="accent" />
-						{current.city}
+						{current.city} <ChevronDown size={15} />
 					</button>
 					<button
 						type="button"
 						aria-label="Open cart"
-						className="row mobile"
+						ref={cartTrigger}
+						aria-expanded={drawer === "basket"}
+						className="row mobile cart-trigger"
 						onClick={() => toggle("basket")}
 					>
-						<ShoppingBag /> {count}
+						<ShoppingBag /> <b>{count}</b>
 					</button>
 				</header>
 				{notice && (
@@ -553,11 +588,10 @@ function Workspace({
 				) : (
 					<div className="scroller" key={page}>
 						<div className="inner">
-							{page === "More" ? (
-								<Extras
+							{page === "Group order" ? (
+								<Group
 									client={client}
-									profile={current}
-									refresh={async () => {
+									onImported={async () => {
 										review(undefined);
 										await refresh();
 										if (matchMedia("(max-width:1050px)").matches)
@@ -582,8 +616,10 @@ function Workspace({
 										})
 									}
 								/>
-							) : page === "Explore" ? (
+							) : page === "Explore" || page === "Favourites" ? (
 								<Explore
+									favourites={page === "Favourites"}
+									browse={() => go("Explore")}
 									viewer={id}
 									profile={current}
 									saved={saved}

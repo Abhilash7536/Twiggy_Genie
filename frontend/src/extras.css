@@ -1,75 +1,56 @@
-.extras {
-	width: min(100%, 780px);
-	margin: auto;
-	padding: 24px 16px 100px;
-	overflow-wrap: anywhere;
-}
-.extras section {
-	padding: clamp(14px, 3vw, 28px);
-	background: var(--panel);
-	border: 1px solid var(--line);
-	border-radius: 22px;
-}
-.extras p {
-	line-height: 1.6;
-	margin: 14px 0;
-	color: var(--muted);
-}
-.extras a {
-	color: var(--accent);
-}
-.extras .extra-actions {
+.weather-pick {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin: 20px 0;
-}
-.extras :is(section, .extra-actions) button {
-	display: inline-flex;
 	align-items: center;
-	gap: 5px;
-	font-size: 13px;
-	padding: 10px 13px;
+	flex-wrap: wrap;
+	padding: 16px 18px;
+	gap: 12px;
+	background: linear-gradient(110deg, var(--warm), var(--panel));
+	margin: 20px 0;
+	border-radius: 18px;
 	border: 1px solid var(--line);
-	border-radius: 22px;
-	color: var(--ink);
-	background: var(--panel);
 }
-.extras button[aria-pressed="true"],
-.extras .extra-actions button:hover {
-	background: var(--ink);
-	color: var(--panel);
+.weather-pick > div {
+	flex: 1 1 170px;
+	min-width: 0;
 }
-.extras pre {
-	max-height: 320px;
-	overflow: auto;
-	background: #24221f;
-	color: #fff1db;
-	padding: 16px;
-	font-size: 12px;
-	border-radius: 16px;
-	white-space: pre-wrap;
+.weather-pick > svg.lucide {
+	width: 28px;
+	height: 28px;
 }
-.extras details {
-	padding: 14px 0;
-	border-top: 1px solid var(--line);
+.weather-pick p {
+	font-size: 0.88rem;
+}
+.weather-pick a {
+	text-decoration: underline;
+}
+.weather-pick button {
+	color: var(--orange);
+	min-height: 40px;
+}
+.saved-empty {
+	display: grid;
+	justify-items: center;
+	text-align: center;
+	gap: 14px;
+	margin: 12vh auto;
+	max-width: 360px;
+}
+.saved-empty h1 {
+	margin-bottom: 0;
+}
+.saved-empty svg.accent {
+	width: 72px;
+	height: 72px;
+	padding: 20px;
+	border-radius: 26px;
+	background: var(--warm);
+}
+.saved-empty button {
 	margin-top: 8px;
 }
-.extras summary {
-	cursor: pointer;
-}
-.extra-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
-	gap: 8px;
-	margin-bottom: 22px;
-}
-.extra-grid div {
-	background: var(--bg);
-	padding: 14px;
-	border-radius: 14px;
-}
-.extra-grid strong {
-	display: block;
-	margin-top: 6px;
+@media (max-width: 480px) {
+	.weather-pick button {
+		width: 100%;
+		justify-content: center;
+	}
 }
