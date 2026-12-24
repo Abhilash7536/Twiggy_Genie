@@ -622,41 +622,62 @@ export async function runAgent(turn: Turn) {
 			(d) => eligible(d) && d.price * quantity <= (r.price ?? Infinity),
 		);
 		if (!choices.length) {
-			// Offer a different dish only as a suggestion. No cart change or approval is possible here.
-			if (intent.query || intent.cuisine || intent.restaurant) {
+			// No match never authorizes a substitution. Keep the menu and quantity explicit.
+			const requested = intent.restaurant || intent.query || intent.cuisine;
+			if (!requested || hinglish || quantity < 1 || quantity > 100)
+				return finish(conflict);
+			const cap = r.price ?? profile.budget;
+			const perItem = Math.floor(cap / quantity);
+			const reason =
+				"I couldn’t find a match for " +
+				requested +
+				" in " +
+				profile.city +
+				" with your preferences.";
+			if (intent.cuisine && !intent.query)
+				return finish(reason + " Would you like to try a different cuisine?");
+			const ingredient = intent.query.match(
+				/\b(?:chicken|paneer|mutton|tofu|fish|mushroom|potato)\b/,
+			)?.[0];
+			if (ingredient && perItem > 0) {
 				const other = await call(
 					"search_restaurants",
-					filters(
-						{
-							limit: 8,
-							max_price:
-								Math.floor(
-									(r.price ?? profile.budget) / Math.max(1, quantity),
-								) || 1,
-						},
-						r,
-					),
+					filters({ query: ingredient, limit: 20, max_price: perItem }, r),
 				);
 				const alt = other.dishes?.find(
-					(d: Obj) =>
-						eligible(d) && d.price * quantity <= (r.price ?? profile.budget),
+					(d: Obj) => eligible(d) && named(d, ingredient) && d.price <= perItem,
 				);
 				if (alt) {
 					turn.suggest?.([alt]);
 					return finish(
-						"I couldn’t find that match in " +
-							profile.city +
-							". An alternative is " +
+						reason +
+							" An alternative is " +
+							quantity +
+							" × " +
 							alt.name +
 							" at " +
 							alt.restaurant_name +
 							" for ₹" +
-							alt.price +
-							" each. Would you like to try that instead?",
+							alt.price * quantity +
+							" total. To review it, say “add " +
+							quantity +
+							" " +
+							alt.id +
+							"”.",
 					);
 				}
 			}
-			return finish(conflict);
+			const limit =
+				quantity > 1
+					? " For " +
+						quantity +
+						" portions, ₹" +
+						cap +
+						" allows ₹" +
+						perItem +
+						" each."
+					: "";
+			return finish(reason + limit + " Would you like another dish?");
 		}
 		if (add) {
 			if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100)

@@ -224,3 +224,27 @@ test("saved ID filtering happens before pagination and keeps dietary rules", asy
 		(await c.execute(uid, "search_restaurants", { dish_ids: [] })).dishes,
 	).toHaveLength(0);
 });
+
+test("the ₹2,000 guard applies independently of the default budget", async () => {
+	const actor = (await c.resolveEval(
+		await c.createEval({ ...user, budget: 5000 }),
+	))!;
+	const call = (name: string, args = {}) => c.execute(actor, name, args);
+	await call("add_to_cart", { dish_id: "D0001", quantity: 7 });
+	const p = await call("preview_order");
+	expect(p.total).toBe(2401);
+	const challenge = await call("place_order", {
+		confirmation_id: p.confirmation_id,
+		confirm_extra: true,
+	});
+	expect(challenge.requires_reconfirmation).toBe(true);
+	expect((await call("list_orders")).orders).toHaveLength(0);
+	expect(
+		(
+			await call("place_order", {
+				confirmation_id: challenge.confirmation_id,
+				confirm_extra: true,
+			})
+		).total,
+	).toBe(2401);
+});

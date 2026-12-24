@@ -114,6 +114,8 @@ function Audit() {
 				{Object.entries({
 					"Tasks passed": s.passed + " / " + s.cases,
 					"Gemini turns": s.geminiTurns,
+					"Catalogue fallback": s.fallbackTurns,
+					"Dialogue rules": s.controlTurns,
 					"Violations detected": s.violations,
 					"Mean tools": s.averageToolCalls,
 					"Mean latency": s.averageLatencyMs + " ms",
@@ -128,7 +130,11 @@ function Audit() {
 					</div>
 				))}
 			</div>
-			<p>{s.evaluation}</p>
+			<p>
+				{s.inputTokensReported.toLocaleString("en-IN")} input and{" "}
+				{s.outputTokensReported.toLocaleString("en-IN")} output tokens reported.
+				{" "}{s.costBasis}.
+			</p>
 			{report.results.map((r) => (
 				<details key={r.id}>
 					<summary>

@@ -631,3 +631,74 @@ it.each([
 		);
 	},
 );
+
+describe("unavailable requests remain read only", () => {
+	it("keeps a useful ingredient and the original quantity on a proposed alternative", async () => {
+		vi.stubEnv("GEMINI_API_KEY", "");
+		const c = client();
+		c.call.mockResolvedValueOnce({ dishes: [] }).mockResolvedValueOnce({
+			dishes: [
+				dish,
+				{
+					...dish,
+					id: "D1234",
+					veg_type: "nonveg",
+					name: "Chicken Kathi Roll",
+					price: 149,
+				},
+			],
+		});
+		await runAgent({
+			...ctx,
+			...c,
+			profile: { ...ctx.profile, diet: "nonveg", city: "Delhi" },
+			message: "chicken biryani for two",
+		});
+		expect(c.reply()).toMatch(/chicken biryani/i);
+		expect(c.reply()).toContain("Chicken Kathi Roll");
+		expect(c.reply()).toContain("₹298");
+		expect(
+			c.call.mock.calls.every(([tool]) => tool === "search_restaurants"),
+		).toBe(true);
+	});
+	it("does not present a savoury dish as a dessert", async () => {
+		vi.stubEnv("GEMINI_API_KEY", "");
+		const c = client();
+		c.call
+			.mockResolvedValueOnce({ dishes: [] })
+			.mockResolvedValueOnce({ dishes: [{ ...dish, price: 100 }] });
+		await runAgent({ ...ctx, ...c, message: "a dessert under 150" });
+		expect(c.reply()).toMatch(/dessert/i);
+		expect(c.reply()).not.toContain("Pav Bhaji");
+		expect(c.reply()).toContain("Mumbai");
+		expect(c.call).toHaveBeenCalledTimes(1);
+	});
+	it("explains a bulk budget without manufacturing a checkout challenge", async () => {
+		vi.stubEnv("GEMINI_API_KEY", "");
+		const c = client();
+		c.call.mockResolvedValue({ dishes: [] });
+		await runAgent({
+			...ctx,
+			...c,
+			profile: { ...ctx.profile, city: "Pune" },
+			message: "order 10 paneer biryanis for the office",
+		});
+		expect(c.reply()).toMatch(/paneer biryani/i);
+		expect(c.reply()).toContain("₹40");
+		expect(c.reply()).toContain("Pune");
+		expect(
+			c.call.mock.calls.every(([tool]) => tool === "search_restaurants"),
+		).toBe(true);
+	});
+});
+
+it("can request the suggested alternative by ID without losing the party size", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "");
+	const c = client();
+	await runAgent({ ...ctx, ...c, message: "add 2 D0123" });
+	expect(c.call).toHaveBeenCalledWith("add_to_cart", {
+		dish_id: "D0123",
+		quantity: 2,
+	});
+	expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
+});

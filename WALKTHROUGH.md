@@ -48,6 +48,18 @@ Open tests/protocol.test.ts. Explain why it uses two accounts, the official clie
 
 The first offline evaluation passed 32 cases. “Chicken biryani for two” produced a suggestion without a cart preview. The local parser recognized explicit verbs but missed the request implied by a named dish and party size. I reproduced the bug with “pav bhaji for three”, added a regression test, and extended the rule to recognize that form. Check the rerun before quoting improvement. Some requested dishes do not exist in every city. Never claim an unavailable item was ordered.
 
-End by naming one limitation you would fix next. Good examples are measuring real Gemini calls, replacing heuristic grading with human review, and using a less privileged production database role.
+End by naming one limitation you would fix next. Good examples are adding human review for the phrase-based checks and using a less privileged production database role.
 
 Another failure is worth showing. The Delhi search for chicken biryani combined “chicken” in a roll's name with “biryani” elsewhere in the restaurant record. The regression test reproduced that incorrect match. Search now requires all terms to match one field. When no item exists, asking for an alternative is safer than adding an unrelated item, even if the test still expects a purchase preview.
+
+## The December 24 regression and the fix
+
+Start with a vegetarian profile in Bengaluru. Ask for a vegetarian dinner without dairy under ₹350. Show how a literal search for “vegetarian dinner” can miss a dish such as Idli Sambar. The new policy separates a dish name, cuisine and restrictions before querying. Tests simulate the model sending an unhelpful literal query and check that the server keeps a strict ₹349 ceiling instead, with dairy excluded.
+
+For a follow-up, ask “make it two” with a single cart line. The controller checks the full total and carried constraints. A failed swap rolls back in the same database transaction. Gemini is given read functions. The application decides whether a request is explicit enough to edit the cart and when a preview is required.
+
+For an unavailable order, compare “chicken biryani for two” in Mumbai and Delhi. Run `node evals/catalogue-audit.mjs`. Delhi has no matching dish in the supplied file. Suggest another chicken dish with its total for two, keep the cart empty, and wait for a selection. Never credit this as a purchased or previewed biryani.
+
+Separate the high-value safeguard from the impossible Pune request. The test in tests/commerce.test.ts uses seven units of D0001 at ₹343 in Bengaluru. The ₹2,401 total is below a ₹5,000 profile budget but above ₹2,000. The first confirmation creates a challenge and no order. Only the second confirmation can consume the rotated ID. The live group test exercises the reverse situation, ₹686 against a ₹500 budget.
+
+When presenting the metrics, differentiate complete conversations from successful tasks. Count fallback and control turns separately from Gemini. The free-tier figure describes estimated model charges under the account configuration. It excludes hosting credits and any hypothetical commercial token pricing.

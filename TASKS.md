@@ -1,23 +1,18 @@
-# Round 2 audit
+# Round 2 verification checklist
 
-| Area | Local result | Evidence and remaining work | Public verification |
-| --- | --- | --- | --- |
-| M1 identity | PARTIAL | frontend/src/Account.tsx, backend/server.ts, tests/protocol.test.ts. Demo bearer isolation passed. Email sign-up and sign-in still need a live test | Supabase project healthy, Auth settings reachable |
-| M2 commerce | PASS | backend/commerce.ts, tests/commerce.test.ts. Filters, ETA, simulator, cancellation and transactions | Hosted catalogue imported, API pending |
-| M3 MCP | PASS | backend/tools.ts and tests/protocol.test.ts. Official SDK client on a local port, typed schemas and approvals | Inspector on public URL pending |
-| M4 agent | PARTIAL | backend/agent.ts, tests/agent.test.ts. Local rules and simulated Gemini stream tested. Real model outstanding | NOT VERIFIED |
-| M5 safeguards | PASS for tested cases | Server checks and injected-description exclusion. No exhaustive safety claim | NOT VERIFIED |
-| M6 evaluation | PARTIAL | evals/eval-results.md. Local diagnostic only. Repeat all 40 with Gemini and review failures | NOT VERIFIED |
-| G1–G3 | PARTIAL | SSE traces, persistent orders accessible via list_orders, latest-order updates. Memory relies on the model. One conversation per profile | NOT VERIFIED |
-| Bonuses | PARTIAL | Browser voice controls, Hinglish rules and prompts, IST meal ideas. No group cart or weather data | NOT VERIFIED |
-| Engineering | PARTIAL | TypeScript, Vitest, Playwright, Dockerfile and deployment configs. Lint has warnings. Vite warns about a large JS bundle. Uses custom controls instead of shadcn | Public GitHub source, live service pending |
+| Area | Evidence | Remaining check |
+| --- | --- | --- |
+| Identity | API tokens, Supabase Auth client, profile and isolation tests | Complete a fresh email sign-up, verification, sign-out and returning login in the deployed site with your own test inbox. |
+| Commerce | Supabase seed, ETA and closed-restaurant tests, live simulated checkout and cancellation | Keep test location in the selected city. |
+| MCP | Official SDK over public Streamable HTTP, 12 typed tools. See evals/mcp.mjs | Inspector is an optional second client. Rehearse the bearer setup if demonstrating it. |
+| Agent | Live test profiles and chat. See evals/eval-results.md and the run notes in README.md | Quotas and free-form language can change responses. |
+| Guardrails | Diet, allergens, ownership, injected content, cart edits, approval expiry, replay and over-budget checks | No blanket guarantee for hidden tests. |
+| Evaluation | Forty supplied first-turn tasks, compared with stored cart and order state. See evals/catalogue-audit.mjs | Five requested outcomes lack city inventory. Explain those cases during the walkthrough. |
+| Additional features | Demo checkout at desktop and mobile widths, browser tests for More and Saved, two-user host import, weather and tool discovery | Test microphone and read-aloud in your presentation browser. Speech support depends on device permissions. |
+| Engineering | GitHub, Railway, Supabase, tests and links in README | Check trial balance and health on the day of judging. Use a sample address. |
 
-## Remaining checklist
+## Submission
 
-- [x] Read brief, inspect data and document the design.
-- [x] Initialize app, migrate and seed Supabase, implement commerce and MCP.
-- [x] Add agent, UI, diagnostics and walkthrough.
-- [ ] Set hosting secrets, deploy and test Supabase login and database writes.
-- [ ] Run Gemini evaluation and record real cost and latency.
-- [ ] Test public MCP with Inspector and rehearse the demonstration.
-- [ ] Optional shared cart and weather suggestions after mandatory verification.
+- Verify the public repository and deployed URL in a private browser.
+- Rehearse [the demo](docs/DEMO_SCRIPT.md) and [walkthrough](WALKTHROUGH.md).
+- Enter the public site, repository and requested MCP details on the competition portal. Never submit server secrets.

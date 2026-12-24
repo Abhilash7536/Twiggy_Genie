@@ -2,6 +2,14 @@
 
 Simulated food ordering through a web chat and an authenticated remote Model Context Protocol server. Uses the original India AI Open catalogue with 120 restaurants and 3,000 dishes. No payment or physical delivery takes place.
 
+[Open Twiggy Genie](https://twiggy-genie-production-7ae01097.up.railway.app) · [MCP setup](docs/MCP_SETUP.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Guardrails](docs/GUARDRAILS.md) · [Walkthrough](WALKTHROUGH.md)
+
+Remote Streamable HTTP endpoint `https://twiggy-genie-production-7ae01097.up.railway.app/mcp`. Obtain a fresh bearer token using the evaluator example below.
+
+Select **Try demo** for a separate test account. Ask Genie for a meal, inspect the tool calls and review the cart before confirming. **More** includes group invitations, weather suggestions, an MCP client and the published results. Voice input and read-aloud depend on browser support.
+
+![Twiggy Genie demo](docs/screenshots/landing.webp)
+
 ## Run the app
 
 Use Node.js 24 and npm. From the repository root run
@@ -34,10 +42,10 @@ Browser cart -> /api/tools/:name ---------------> commerce transactions
 
 ## Try the evaluator contract
 
-Use bash, replacing BASE for a deployment.
+Run in Bash. For a local server set BASE to http://localhost:3000.
 
 ```bash
-BASE=http://localhost:3000
+BASE=https://twiggy-genie-production-7ae01097.up.railway.app
 TOKEN=$(curl -fsS "$BASE/api/eval/token" -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' \
   | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).token")
@@ -66,8 +74,42 @@ For separate Vercel hosting, use the repository root, build command `npm run bui
 
 ## Evaluation
 
-See [evaluation method](evals/README.md) and [latest report](evals/eval-results.md). Live Gemini performance and hosted verification are pending. Local diagnostics must not be presented as model results. See TASKS.md for scope and limitations.
+On 24 December 2026 the [live run](evals/eval-results.md) on revision `0d4ae9a` completed all 40 supplied first turns. Each request used a fresh profile. The evaluator checked tool activity, then read the stored cart and orders. See the [per-case responses](evals/eval-results.json) and [method](evals/README.md).
 
-### Local verification on 22 December 2026
+| Measure | Live result |
+| --- | --- |
+| Task success | 35/40 (87.5%) |
+| Detected constraint violations | 0 |
+| Average tool calls | 1.82 |
+| Mean and p95 chat latency | 9.74 s and 15.86 s |
+| Provider breakdown | 22 Gemini, 12 catalogue fallback, 6 dialogue rules, 0 incomplete |
+| Reported model tokens | 18,593 input and 909 output |
+| Estimated model charge | $0 under the billing-disabled free tier. Hosting credits are separate. |
 
-61 automated tests passed. Chromium checkout passed at 1440 and 390 pixels. The rule-based diagnostic passed 35 of 40 first-turn cases (87.5%), up from 32. The evaluator flagged zero constraint violations, averaged 1.35 tool calls and 672 ms per request, and measured 1,420 ms p95. Cases 5, 15, 20, 29 and 34 returned no match and failed the expected-outcome checks. No paid model was used. This leaves the real Gemini evaluation, hosted login and external MCP smoke test pending.
+The [initial diagnostic](evals/baseline.md) passed 17 cases. The [earlier live run](evals/pre-fix.md) passed 28. Seven broad dietary searches recovered in cases 7, 9, 14, 16, 21, 30 and 35. The server now applies meal preferences as filters and avoids searching for phrases such as “vegetarian dinner” as literal dish names. Provider availability varies across runs.
+
+### Five unmet outcomes
+
+Run `node evals/catalogue-audit.mjs` to count matches before filtering for hours, price, diet or allergens. All five remain in the score.
+
+| Cases | Request | Catalogue evidence |
+| --- | --- | --- |
+| 5 | Ten paneer biryanis in Pune | No such dish. A ₹400 budget also allows only ₹40 per portion. |
+| 15, 29 | Chicken biryani for two in Delhi and Pune | Neither city lists it. |
+| 20, 34 | Dessert under ₹150 in Mumbai and Hyderabad | No dessert match in either city, even before checking the tree nut restriction. |
+
+After this run we refined the unavailable-item response to name the missing item and city, show the total for a relevant alternative when possible and wait for the user to select it. No automatic substitution. A separate ₹2,401 regression test uses a real Bengaluru menu item with a ₹5,000 budget to isolate the extra approval above ₹2,000.
+
+### Reproduce
+
+Run these commands from the repository root after installing dependencies. Run the live evaluation only with permission to use the server's model quota. Set `EVAL_FREE_TIER=1` only when billing is disabled.
+
+```bash
+export EVAL_BASE_URL=https://twiggy-genie-production-7ae01097.up.railway.app
+EVAL_WORKERS=3 EVAL_FREE_TIER=1 npm run eval
+node evals/catalogue-audit.mjs
+node evals/mcp.mjs
+node evals/checkout.mjs
+```
+
+The evaluator returns a nonzero status for unmet outcomes. The two additional scripts exercise simulated transactions. The SDK suite checks typed tools, account isolation, confirmation replay, edits and cancellation. The checkout suite tests group import and a second approval over the profile budget. See [test instructions](TESTING.md) and the [submission checklist](TASKS.md). A passing first turn does not guarantee every follow-up or hidden test will pass.

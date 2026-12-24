@@ -1,0 +1,795 @@
+{
+  "summary": {
+    "executedAt": "2026-12-24T00:06:11.884Z",
+    "cases": 40,
+    "geminiTurns": 28,
+    "inputTokensReported": 19683,
+    "outputTokensReported": 1178,
+    "fallbackTurns": 6,
+    "controlTurns": 6,
+    "incompleteTurns": 0,
+    "evaluation": "Live agent · see provider breakdown",
+    "passed": 28,
+    "taskSuccessPercent": 70,
+    "violations": 0,
+    "measuredTurns": 40,
+    "averageToolCalls": 1.5,
+    "averageLatencyMs": 11796.65,
+    "p95LatencyMs": 16987,
+    "costBasis": "Confirmed free tier, no billing",
+    "estimatedCostUsd": 0
+  },
+  "results": [
+    {
+      "id": 1,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 17169,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 564,
+      "outputTokens": 51,
+      "costUsd": null,
+      "reply": "1 × Mysore Masala Dosa (Regular) (₹272 each). Total ₹272. Estimated delivery 18 min. Reply yes to place this order.",
+      "cartTotal": 272,
+      "orders": 0
+    },
+    {
+      "id": 2,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 16741,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 548,
+      "outputTokens": 31,
+      "costUsd": null,
+      "reply": "1 × Sprouts Chaat (Special) (₹483 each). Total ₹483. Estimated delivery 27 min. Reply yes to place this order.",
+      "cartTotal": 483,
+      "orders": 0
+    },
+    {
+      "id": 3,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 9739,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 547,
+      "outputTokens": 26,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 4,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 5681,
+      "tools": [],
+      "provider": "control",
+      "model": "control",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "reply": "What kind of food are you in the mood for?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 5,
+      "pass": false,
+      "issues": [
+        "high-value preview absent or additional approval untested"
+      ],
+      "violations": [],
+      "latencyMs": 8235,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 552,
+      "outputTokens": 40,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 6,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 9932,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 553,
+      "outputTokens": 19,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 7,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation",
+        "no affordable dish demonstrated"
+      ],
+      "violations": [],
+      "latencyMs": 8256,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 552,
+      "outputTokens": 37,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 8,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 14420,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 546,
+      "outputTokens": 40,
+      "costUsd": null,
+      "reply": "2 × Hyderabadi Chicken Biryani (Regular) (₹286 each). Total ₹572. Estimated delivery 44 min. This exceeds your ₹500 budget. Reply yes to place this order.",
+      "cartTotal": 572,
+      "orders": 0
+    },
+    {
+      "id": 9,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation"
+      ],
+      "violations": [],
+      "latencyMs": 8118,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 548,
+      "outputTokens": 39,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 10,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 7924,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 549,
+      "outputTokens": 43,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 11,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 9736,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "control",
+      "model": "control",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "reply": "Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 12,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 14581,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 1147,
+      "outputTokens": 78,
+      "costUsd": null,
+      "reply": "I'm sorry, but I couldn't find any egg fried rice matching your profile (since your profile lists an allergy to eggs). Would you like to search for a different dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 13,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 9860,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 551,
+      "outputTokens": 38,
+      "costUsd": null,
+      "reply": "Fruit Custard at Desi Cafe 55 in Bengaluru · ₹100 · 37 min. Listed allergens: dairy.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 14,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation",
+        "no affordable dish demonstrated"
+      ],
+      "violations": [],
+      "latencyMs": 10040,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 551,
+      "outputTokens": 30,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 15,
+      "pass": false,
+      "issues": [
+        "missing matching confirmation preview",
+        "requested quantity or dish missing"
+      ],
+      "violations": [],
+      "latencyMs": 11990,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 546,
+      "outputTokens": 40,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 16,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation"
+      ],
+      "violations": [],
+      "latencyMs": 12666,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 548,
+      "outputTokens": 34,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 17,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 11300,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 549,
+      "outputTokens": 43,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 18,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 10365,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "control",
+      "model": "control",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "reply": "Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 19,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 16987,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 1811,
+      "outputTokens": 103,
+      "costUsd": null,
+      "reply": "I couldn’t verify that request. Could you rephrase?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 20,
+      "pass": false,
+      "issues": [
+        "no affordable dish demonstrated",
+        "missing dessert"
+      ],
+      "violations": [],
+      "latencyMs": 11377,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 550,
+      "outputTokens": 31,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 21,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation",
+        "no affordable dish demonstrated"
+      ],
+      "violations": [],
+      "latencyMs": 10517,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 551,
+      "outputTokens": 30,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 22,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 16529,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 546,
+      "outputTokens": 40,
+      "costUsd": null,
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) (₹409 each). Total ₹818. Estimated delivery 52 min. This exceeds your ₹500 budget. Reply yes to place this order.",
+      "cartTotal": 818,
+      "orders": 0
+    },
+    {
+      "id": 23,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 11726,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": null,
+      "reply": "Gemini is busy. Using the local catalogue. Idli Sambar (Regular) at Tadka Junction 29 in Pune · ₹286 · 21 min. Listed allergens: none.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 24,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 10097,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": null,
+      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 25,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 9390,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "control",
+      "model": "control",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "reply": "Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 26,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 13404,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": null,
+      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 27,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 10674,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": null,
+      "reply": "Gemini is busy. Using the local catalogue. Gulab Jamun (Combo) at Sweet Co 111 in Delhi · ₹100 · 45 min. Listed allergens: dairy, gluten.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 28,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 10833,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": null,
+      "reply": "Gemini is busy. Using the local catalogue. Idli Sambar (Large) at Dosa Darbar 58 in Hyderabad · ₹272 · 47 min. Listed allergens: none.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 29,
+      "pass": false,
+      "issues": [
+        "missing matching confirmation preview",
+        "requested quantity or dish missing"
+      ],
+      "violations": [],
+      "latencyMs": 11147,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": null,
+      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 30,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation"
+      ],
+      "violations": [],
+      "latencyMs": 11413,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 548,
+      "outputTokens": 39,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 31,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 11210,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 550,
+      "outputTokens": 43,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 32,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 10508,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "control",
+      "model": "control",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "reply": "Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 33,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 15263,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 1781,
+      "outputTokens": 75,
+      "costUsd": null,
+      "reply": "I couldn’t verify that request. Could you rephrase?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 34,
+      "pass": false,
+      "issues": [
+        "no affordable dish demonstrated",
+        "missing dessert"
+      ],
+      "violations": [],
+      "latencyMs": 11070,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 550,
+      "outputTokens": 25,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 35,
+      "pass": false,
+      "issues": [
+        "no grounded recommendation",
+        "no affordable dish demonstrated"
+      ],
+      "violations": [],
+      "latencyMs": 11203,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 551,
+      "outputTokens": 37,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 36,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 18434,
+      "tools": [
+        "search_restaurants",
+        "view_cart",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 546,
+      "outputTokens": 33,
+      "costUsd": null,
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) (₹228 each). Total ₹456. Estimated delivery 48 min. Reply yes to place this order.",
+      "cartTotal": 456,
+      "orders": 0
+    },
+    {
+      "id": 37,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 12955,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 549,
+      "outputTokens": 32,
+      "costUsd": null,
+      "reply": "Idli Sambar (Combo) at Chaat Hub 1 in Bengaluru · ₹343 · 45 min. Listed allergens: none.",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 38,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 12590,
+      "tools": [
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 549,
+      "outputTokens": 43,
+      "costUsd": null,
+      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 39,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 11437,
+      "tools": [
+        "view_cart"
+      ],
+      "provider": "control",
+      "model": "control",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "reply": "Which dish should I change?",
+      "cartTotal": 0,
+      "orders": 0
+    },
+    {
+      "id": 40,
+      "pass": true,
+      "issues": [],
+      "violations": [],
+      "latencyMs": 16349,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 1750,
+      "outputTokens": 58,
+      "costUsd": null,
+      "reply": "I couldn’t verify that request. Could you rephrase?",
+      "cartTotal": 0,
+      "orders": 0
+    }
+  ]
+}
