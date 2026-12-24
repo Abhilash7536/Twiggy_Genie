@@ -9,3 +9,9 @@
 7. Use the README instructions to get a fresh evaluation token. Check /mcp using Inspector, sign in from a second browser profile, and repeat checkout and cancellation. Run the evaluation suite with EVAL_BASE_URL set to the deployed origin. Record failures and update the results before submitting.
 
 For a short-lived preview only, TEMPORARY_DEMO=1 allows in-memory storage when DATABASE_URL is absent. The server reports storage temporary and loses all commerce state on restart. A configured DATABASE_URL always takes precedence. There is no automatic migration of preview sessions. Use a new demo session after changing storage. Do not use temporary mode for judging. Use only a Gemini project without paid billing if no spending is authorized.
+
+### Email confirmation
+
+Open Supabase → Authentication → URL Configuration. Set Site URL to `https://twiggy-genie-production-7ae01097.up.railway.app` and add `https://twiggy-genie-production-7ae01097.up.railway.app/` to Redirect URLs. Replace both values if the public domain changes. A localhost Site URL opens the user's own device when Supabase falls back to its default. Keep email confirmation enabled. For local development add the exact local redirect separately.
+
+Use the newest confirmation email only. If a link has already verified the account, open the public app and sign in. For an unconfirmed account choose Sign in → Need a confirmation email? and enter the original email address. The timer applies to resending mail. A provider-wide email limit can last longer.

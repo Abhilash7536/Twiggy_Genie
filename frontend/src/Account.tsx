@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
 	Moon,
 	Sun,
@@ -43,35 +43,111 @@ export function Brand() {
 	);
 }
 export function Login({ demo }: { demo: (t: string) => void }) {
-	const [form, showForm] = useState(false);
-	const [signup, mode] = useState(false),
-		[busy, wait] = useState(false),
-		[note, say] = useState("");
-	async function login(data?: FormData) {
+	const [expired] = useState(() => {
+		const params = new URLSearchParams(location.hash.slice(1));
+		return params.has("error") || params.has("error_code");
+	});
+	const [form, showForm] = useState(expired);
+	const [signup, mode] = useState(false);
+	const [busy, wait] = useState(false);
+	const [note, say] = useState(
+		expired
+			? "This link is invalid or expired. Use the newest email, or request a fresh link below."
+			: "",
+	);
+	const [email, setEmail] = useState("");
+	const [checkInbox, confirm] = useState(expired);
+	const [now, tick] = useState(Date.now);
+	const [deadlines, setDeadlines] = useState<Record<string, number>>({});
+	const address = email.trim();
+	const key = address.toLowerCase();
+	const remaining = (action: string) =>
+		Math.max(0, Math.ceil(((deadlines[action + key] || 0) - now) / 1000));
+	const emailWait = remaining("email:");
+	const submitWait = signup ? emailWait : remaining("login:");
+	const counting = Boolean(emailWait || submitWait);
+	useEffect(() => {
+		if (!counting) return;
+		const timer = window.setInterval(() => tick(Date.now()), 1000);
+		return () => clearInterval(timer);
+	}, [counting]);
+	function pause(mail: boolean, seconds: number) {
+		const start = Date.now();
+		tick(start);
+		setDeadlines((previous) => ({
+			...previous,
+			[(mail ? "email:" : "login:") + key]: start + seconds * 1000,
+		}));
+	}
+	function switchMode(create: boolean) {
+		showForm(true);
+		mode(create);
+		say("");
+		confirm(false);
+		tick(Date.now());
+	}
+	const options = { emailRedirectTo: location.origin + "/" };
+	async function login(
+		action: "demo" | "signin" | "signup" | "resend",
+		password = "",
+	) {
+		const mail = action === "signup" || action === "resend";
+		if (busy || (mail && emailWait) || (action === "signin" && submitWait))
+			return;
 		wait(true);
 		say("");
 		try {
-			if (data && auth) {
-				const credentials = {
-					email: String(data.get("email")),
-					password: String(data.get("password")),
-				};
-				const result = await (signup
-					? auth.signUp(credentials)
-					: auth.signInWithPassword(credentials));
-				if (result.error) throw result.error;
-				if (!result.data.session)
-					say("Check your email to confirm your account, then sign in.");
-			} else {
+			if (action === "demo") {
 				const { token } = await api("").json<{ token: string }>(
 					"eval/token",
 					sample,
 				);
 				sessionStorage.setItem("demo", token);
 				demo(token);
+				return;
 			}
+			if (!auth) return;
+			if (action === "resend") {
+				const result = await auth.resend({
+					type: "signup",
+					email: address,
+					options,
+				});
+				if (result.error) throw result.error;
+			} else {
+				const credentials = { email: address, password };
+				const result = await (action === "signup"
+					? auth.signUp({ ...credentials, options })
+					: auth.signInWithPassword(credentials));
+				if (result.error) throw result.error;
+				if (result.data.session) return;
+			}
+			pause(true, 60);
+			mode(false);
+			confirm(true);
 		} catch (error) {
-			say(message(error));
+			const { code, status } = (error || {}) as {
+				code?: string;
+				status?: number;
+			};
+			if (code === "email_not_confirmed") {
+				confirm(true);
+				say("Confirm your email first, then sign in.");
+			} else if (status === 429 || code === "over_email_send_rate_limit") {
+				const delay = message(error).match(/(\d+)\s*seconds?\b/i);
+				pause(mail, delay ? Number(delay[1]) : 60);
+				if (mail) {
+					mode(false);
+					confirm(true);
+				}
+				say(
+					mail
+						? delay
+							? "Please wait before requesting another email."
+							: "Email limit reached. Your newest link may still work. If the limit continues, try again later."
+						: "Too many sign-in attempts. Please wait.",
+				);
+			} else say(message(error));
 		} finally {
 			wait(false);
 		}
@@ -91,25 +167,67 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 								className="link"
 								onClick={() => {
 									showForm(false);
+									confirm(false);
 									say("");
 								}}
 							>
 								← Back
 							</button>
-							<h1>{signup ? "Join Twiggy Genie" : "Welcome back"}</h1>
+							<h1>
+								{signup
+									? "Join Twiggy Genie"
+									: checkInbox
+										? "Check your inbox"
+										: "Welcome back"}
+							</h1>
+							{checkInbox && (
+								<div className="confirmation">
+									<p role="status">
+										Open the newest confirmation email. In Gmail, expand “Show
+										quoted text” if the link is hidden. After confirming, you
+										can sign in here.
+									</p>
+									<button
+										type="button"
+										className="link"
+										disabled={busy || emailWait > 0}
+										onClick={() => {
+											const field = document.getElementById(
+												"account-email",
+											) as HTMLInputElement;
+											if (field.reportValidity()) void login("resend");
+										}}
+									>
+										{emailWait
+											? "Try again in " + emailWait + "s"
+											: "Resend confirmation email"}
+									</button>
+								</div>
+							)}
 							<form
 								onSubmit={(e) => {
 									e.preventDefault();
-									void login(new FormData(e.currentTarget));
+									void login(
+										signup ? "signup" : "signin",
+										String(new FormData(e.currentTarget).get("password")),
+									);
 								}}
 							>
 								<label>
 									Email
 									<input
+										id="account-email"
 										name="email"
 										type="email"
 										autoComplete="email"
 										required
+										value={email}
+										readOnly={busy}
+										onChange={(event) => {
+											setEmail(event.target.value);
+											say("");
+											tick(Date.now());
+										}}
 									/>
 								</label>
 								<label>
@@ -119,18 +237,38 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 										type="password"
 										autoComplete={signup ? "new-password" : "current-password"}
 										required
-										minLength={8}
+										minLength={signup ? 8 : undefined}
 									/>
 								</label>
-								<button type="submit" className="primary" disabled={busy}>
-									{signup ? "Create account" : "Sign in"} <ArrowRight />
+								<button
+									type="submit"
+									className="primary"
+									disabled={busy || submitWait > 0}
+								>
+									{submitWait
+										? "Try again in " + submitWait + "s"
+										: signup
+											? "Create account"
+											: "Sign in"}{" "}
+									<ArrowRight />
 								</button>
+								{!signup && !checkInbox && (
+									<button
+										type="button"
+										className="link"
+										disabled={busy}
+										onClick={() => {
+											confirm(true);
+											say("");
+										}}
+									>
+										Need a confirmation email?
+									</button>
+								)}
 								<button
 									type="button"
-									onClick={() => {
-										mode(!signup);
-										say("");
-									}}
+									disabled={busy}
+									onClick={() => switchMode(!signup)}
 								>
 									{signup
 										? "Already registered? Sign in"
@@ -157,7 +295,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 									aria-label="Try demo"
 									className="primary"
 									disabled={busy}
-									onClick={() => login()}
+									onClick={() => login("demo")}
 								>
 									{busy ? "Opening…" : "Try demo"}
 									<ArrowRight />
@@ -168,8 +306,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 										className="bordered"
 										disabled={busy}
 										onClick={() => {
-											showForm(true);
-											say("");
+											switchMode(false);
 										}}
 									>
 										Sign in
@@ -181,9 +318,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 									type="button"
 									className="link"
 									onClick={() => {
-										showForm(true);
-										mode(true);
-										say("");
+										switchMode(true);
 									}}
 								>
 									Create account

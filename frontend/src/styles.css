@@ -1054,3 +1054,20 @@ progress {
 		transition: none !important;
 	}
 }
+
+.login .confirmation {
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	padding: 16px;
+}
+.login .confirmation p {
+	color: var(--ink);
+	line-height: 1.55;
+	margin-bottom: 10px;
+}
+.login .confirmation button:disabled {
+	color: var(--muted);
+	opacity: 1;
+	font-variant-numeric: tabular-nums;
+}
