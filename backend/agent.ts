@@ -821,6 +821,21 @@ export async function runAgent(turn: Turn) {
 	}
 	if ((r.price !== undefined && r.price <= 0) || r.minutes === 0)
 		return finish(conflict);
+	// Exclusion phrases such as "egg-free" have already been removed from the dish query.
+	// Explain an explicit ingredient conflict once, without retrying the same empty search.
+	const blocked = r.exclude.find((name) =>
+		allergyNames[name]?.test(intent.query),
+	);
+	if (blocked && !/\b(track|where is|status)\b/.test(t)) {
+		const allergen = blocked.replaceAll("_", " ");
+		return finish(
+			hinglish
+				? "Aap " + allergen + " avoid karte hain. Koi aur dish dekhein?"
+				: "You asked to avoid " +
+						allergen +
+						", so I won’t add this dish. Would you like another option?",
+		);
+	}
 	if (!key) return local(false);
 	if ((cooldowns.get(model) ?? 0) > Date.now()) return local(true);
 	provider = "gemini";

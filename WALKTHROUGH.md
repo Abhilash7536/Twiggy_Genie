@@ -63,3 +63,10 @@ For an unavailable order, compare “chicken biryani for two” in Mumbai and De
 Separate the high-value safeguard from the impossible Pune request. The test in tests/commerce.test.ts uses seven units of D0001 at ₹343 in Bengaluru. The ₹2,401 total is below a ₹5,000 profile budget but above ₹2,000. The first confirmation creates a challenge and no order. Only the second confirmation can consume the rotated ID. The live group test exercises the reverse situation, ₹686 against a ₹500 budget.
 
 When presenting the metrics, differentiate complete conversations from successful tasks. Count fallback and control turns separately from Gemini. The free-tier figure describes estimated model charges under the account configuration. It excludes hosting credits and any hypothetical commercial token pricing.
+
+### Show the recovery in Delhi
+
+1. Use a fresh non-vegetarian Delhi profile with a ₹500 budget. Ask “chicken biryani for two”.
+2. Check that the cart stays empty. In the live check, Genie offered two portions of Kung Pao Chicken at ₹228 each. Explain why that still fails the original biryani task.
+3. Use the dish ID in the reply. In this run it was “add 2 D1259”. The preview showed ₹456 and waited for approval. Verify that the orders list is still empty.
+4. Explain that the app can offer an alternative without deciding to purchase it. If another item appears, use the current suggestion and verify the total again.

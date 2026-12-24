@@ -74,19 +74,21 @@ For separate Vercel hosting, use the repository root, build command `npm run bui
 
 ## Evaluation
 
-On 24 December 2026 the [live run](evals/eval-results.md) on revision `0d4ae9a` completed all 40 supplied first turns. Each request used a fresh profile. The evaluator checked tool activity, then read the stored cart and orders. See the [per-case responses](evals/eval-results.json) and [method](evals/README.md).
+On 24 December 2026 the [live run](evals/eval-results.md) on revision [`64745c8`](https://github.com/Abhilash7536/Twiggy_Genie/commit/64745c87826ee282591e6fcfc835164d783795ea) completed all 40 supplied first turns. Each request used a fresh profile. The evaluator checked tool activity, then read the stored cart and orders. See the [per-case responses](evals/eval-results.json) and [method](evals/README.md).
 
 | Measure | Live result |
 | --- | --- |
 | Task success | 35/40 (87.5%) |
 | Detected constraint violations | 0 |
-| Average tool calls | 1.82 |
-| Mean and p95 chat latency | 9.74 s and 15.86 s |
-| Provider breakdown | 22 Gemini, 12 catalogue fallback, 6 dialogue rules, 0 incomplete |
-| Reported model tokens | 18,593 input and 909 output |
+| Average tool calls | 1.63 |
+| Mean and p95 chat latency | 9.70 s and 16.95 s |
+| Provider breakdown | 31 Gemini, 3 catalogue fallback, 6 dialogue rules, 0 incomplete |
+| Reported model tokens | 23,293 input and 1,291 output |
 | Estimated model charge | $0 under the billing-disabled free tier. Hosting credits are separate. |
 
 The [initial diagnostic](evals/baseline.md) passed 17 cases. The [earlier live run](evals/pre-fix.md) passed 28. Seven broad dietary searches recovered in cases 7, 9, 14, 16, 21, 30 and 35. The server now applies meal preferences as filters and avoids searching for phrases such as “vegetarian dinner” as literal dish names. Provider availability varies across runs.
+
+Reviewing the replies also revealed four vague refusals after repeated searches for egg fried rice. A subsequent change handles direct ingredient conflicts before calling the model or any tools. Cases 3, 12, 19, 26, 33 and 40 now explain the shellfish or egg restriction. The full local diagnostic after this change still passed 35/40 with zero detected violations. The live snapshot above retains its original provider counts and responses.
 
 ### Five unmet outcomes
 
@@ -98,7 +100,7 @@ Run `node evals/catalogue-audit.mjs` to count matches before filtering for hours
 | 15, 29 | Chicken biryani for two in Delhi and Pune | Neither city lists it. |
 | 20, 34 | Dessert under ₹150 in Mumbai and Hyderabad | No dessert match in either city, even before checking the tree nut restriction. |
 
-After this run we refined the unavailable-item response to name the missing item and city, show the total for a relevant alternative when possible and wait for the user to select it. No automatic substitution. A separate ₹2,401 regression test uses a real Bengaluru menu item with a ₹5,000 budget to isolate the extra approval above ₹2,000.
+All five requests performed only catalogue searches. Each cart stayed empty and no order was placed. Genie now names the missing item and city, shows a total for a relevant alternative when possible and waits for the user to select it. See the [previous responses](https://github.com/Abhilash7536/Twiggy_Genie/blob/64745c87826ee282591e6fcfc835164d783795ea/evals/eval-results.json) for comparison. A separate ₹2,401 regression test uses a real Bengaluru menu item with a ₹5,000 budget to isolate the extra approval above ₹2,000.
 
 ### Reproduce
 
@@ -108,7 +110,7 @@ Run these commands from the repository root after installing dependencies. Run t
 export EVAL_BASE_URL=https://twiggy-genie-production-7ae01097.up.railway.app
 EVAL_WORKERS=3 EVAL_FREE_TIER=1 npm run eval
 node evals/catalogue-audit.mjs
-node evals/mcp.mjs
+EVAL_TRACK_DELIVERY=1 node evals/mcp.mjs
 node evals/checkout.mjs
 ```
 

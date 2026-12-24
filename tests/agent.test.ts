@@ -702,3 +702,40 @@ it("can request the suggested alternative by ID without losing the party size", 
 	});
 	expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
 });
+
+it.each([
+	["egg fried rice please", "egg"],
+	["I want prawn curry", "shellfish"],
+	["add peanut chikki", "peanut"],
+])(
+	"explains the allergy conflict for %s before any tool call",
+	async (message, allergen) => {
+		vi.stubEnv("GEMINI_API_KEY", "");
+		const c = client();
+		await runAgent({
+			...ctx,
+			...c,
+			profile: { ...ctx.profile, diet: "nonveg", allergens: [allergen] },
+			message,
+		});
+		expect(c.reply()).toContain(allergen);
+		expect(c.reply()).toMatch(/avoid/i);
+		expect(c.call).not.toHaveBeenCalled();
+	},
+);
+
+it("keeps egg-free as a filter when the profile excludes eggs", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "");
+	const c = client();
+	await runAgent({
+		...ctx,
+		...c,
+		profile: { ...ctx.profile, allergens: ["egg"] },
+		message: "order egg-free pav bhaji",
+	});
+	expect(c.call).toHaveBeenCalledWith(
+		"search_restaurants",
+		expect.objectContaining({ query: "pav bhaji", allergens: ["egg"] }),
+	);
+	expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
+});

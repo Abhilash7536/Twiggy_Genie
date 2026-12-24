@@ -1,11 +1,11 @@
 {
   "summary": {
-    "executedAt": "2026-12-24T00:12:40.772Z",
+    "executedAt": "2026-12-24T00:19:37.260Z",
     "cases": 40,
-    "geminiTurns": 22,
-    "inputTokensReported": 18593,
-    "outputTokensReported": 909,
-    "fallbackTurns": 12,
+    "geminiTurns": 31,
+    "inputTokensReported": 23293,
+    "outputTokensReported": 1291,
+    "fallbackTurns": 3,
     "controlTurns": 6,
     "incompleteTurns": 0,
     "evaluation": "Live agent · see provider breakdown",
@@ -13,9 +13,9 @@
     "taskSuccessPercent": 87.5,
     "violations": 0,
     "measuredTurns": 40,
-    "averageToolCalls": 1.82,
-    "averageLatencyMs": 9736.02,
-    "p95LatencyMs": 15858,
+    "averageToolCalls": 1.63,
+    "averageLatencyMs": 9699.8,
+    "p95LatencyMs": 16953,
     "costBasis": "Confirmed free tier, no billing",
     "estimatedCostUsd": 0
   },
@@ -25,7 +25,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 15763,
+      "latencyMs": 14202,
       "tools": [
         "search_restaurants",
         "view_cart",
@@ -46,7 +46,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 17763,
+      "latencyMs": 17086,
       "tools": [
         "search_restaurants",
         "view_cart",
@@ -67,17 +67,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 9956,
+      "latencyMs": 8266,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "inputTokens": 581,
-      "outputTokens": 26,
+      "outputTokens": 34,
       "costUsd": null,
-      "reply": "I couldn’t find that match in Chennai. An alternative is Egg Biryani (Large) at Desi House 12 for ₹272 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for prawn curry in Chennai with your preferences. Would you like another dish?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -86,7 +85,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 5758,
+      "latencyMs": 5794,
       "tools": [],
       "provider": "control",
       "model": "control",
@@ -104,7 +103,7 @@
         "high-value preview absent or additional approval untested"
       ],
       "violations": [],
-      "latencyMs": 9920,
+      "latencyMs": 9462,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -114,7 +113,7 @@
       "inputTokens": 586,
       "outputTokens": 33,
       "costUsd": null,
-      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "reply": "I couldn’t find a match for paneer biryani in Pune with your preferences. For 10 portions, ₹400 allows ₹40 each. Would you like another dish?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -123,9 +122,8 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 9584,
+      "latencyMs": 7955,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
       "provider": "gemini",
@@ -133,7 +131,7 @@
       "inputTokens": 587,
       "outputTokens": 19,
       "costUsd": null,
-      "reply": "I couldn’t find that match in Bengaluru. An alternative is Idli Sambar (Combo) at Chaat Hub 1 for ₹343 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for spice house 7 in Bengaluru with your preferences. Would you like another dish?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -142,7 +140,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 10889,
+      "latencyMs": 7867,
       "tools": [
         "search_restaurants"
       ],
@@ -160,7 +158,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 17728,
+      "latencyMs": 14597,
       "tools": [
         "search_restaurants",
         "view_cart",
@@ -181,14 +179,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8392,
+      "latencyMs": 10156,
       "tools": [
         "search_restaurants"
       ],
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "inputTokens": 582,
-      "outputTokens": 17,
+      "outputTokens": 32,
       "costUsd": null,
       "reply": "Rasmalai (Large) at Tiffin Darbar 63 in Delhi · ₹187 · 29 min. Listed allergens: dairy, tree_nut.",
       "cartTotal": 0,
@@ -199,17 +197,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 9313,
+      "latencyMs": 8257,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "inputTokens": 583,
-      "outputTokens": 37,
+      "outputTokens": 43,
       "costUsd": null,
-      "reply": "I couldn’t find that match in Hyderabad. An alternative is Masala Dosa (Large) at Tiffin Hub 10 for ₹409 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for chinese in Hyderabad with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -218,7 +215,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7194,
+      "latencyMs": 7549,
       "tools": [
         "view_cart"
       ],
@@ -236,7 +233,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 15858,
+      "latencyMs": 16953,
       "tools": [
         "search_restaurants",
         "search_restaurants",
@@ -256,7 +253,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8002,
+      "latencyMs": 7956,
       "tools": [
         "search_restaurants"
       ],
@@ -274,16 +271,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7543,
+      "latencyMs": 8028,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 585,
+      "outputTokens": 37,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. Veg Dum Biryani (Combo) at Chaat Corner 44 in Mumbai · ₹343 · 34 min. Listed allergens: tree_nut.",
+      "reply": "Veg Dum Biryani (Combo) at Chaat Corner 44 in Mumbai · ₹343 · 34 min. Listed allergens: tree_nut.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -295,17 +292,17 @@
         "requested quantity or dish missing"
       ],
       "violations": [],
-      "latencyMs": 8825,
+      "latencyMs": 17165,
       "tools": [
         "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 580,
+      "outputTokens": 40,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find that match in Delhi. An alternative is Chilli Paneer at Royal Point 3 for ₹184 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for chicken biryani in Delhi with your preferences. An alternative is 2 × Kung Pao Chicken (Regular) at Dosa Junction 51 for ₹456 total. To review it, say “add 2 D1259”.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -314,16 +311,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7580,
+      "latencyMs": 10605,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 582,
+      "outputTokens": 39,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. Idli Sambar (Large) at Dosa Darbar 58 in Hyderabad · ₹272 · 47 min. Listed allergens: none.",
+      "reply": "Idli Sambar (Large) at Dosa Darbar 58 in Hyderabad · ₹272 · 47 min. Listed allergens: none.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -332,17 +329,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8881,
+      "latencyMs": 9877,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 583,
+      "outputTokens": 43,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find that match in Pune. An alternative is Gulab Jamun (Regular) at Chaat Point 23 for ₹151 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for chinese in Pune with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -351,7 +347,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 6986,
+      "latencyMs": 7238,
       "tools": [
         "view_cart"
       ],
@@ -369,17 +365,18 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8792,
+      "latencyMs": 11510,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 1886,
+      "outputTokens": 75,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find that match in Bengaluru. An alternative is Idli Sambar (Combo) at Chaat Hub 1 for ₹343 each. Would you like to try that instead?",
+      "reply": "I couldn’t verify that request. Could you rephrase?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -387,20 +384,20 @@
       "id": 20,
       "pass": false,
       "issues": [
+        "no affordable dish demonstrated",
         "missing dessert"
       ],
       "violations": [],
-      "latencyMs": 8844,
+      "latencyMs": 8049,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 584,
+      "outputTokens": 31,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find that match in Mumbai. An alternative is Pani Puri at Spice Point 50 for ₹136 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for desserts in Mumbai with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -409,16 +406,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7328,
+      "latencyMs": 7951,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 585,
+      "outputTokens": 30,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. Veg Manchurian (Combo) at Dosa Junction 51 in Delhi · ₹228 · 24 min. Listed allergens: gluten, soy.",
+      "reply": "Veg Manchurian (Combo) at Dosa Junction 51 in Delhi · ₹228 · 24 min. Listed allergens: gluten, soy.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -427,19 +424,19 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 13401,
+      "latencyMs": 13967,
       "tools": [
         "search_restaurants",
         "view_cart",
         "add_to_cart",
         "preview_order"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 580,
+      "outputTokens": 33,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. 2 × Hyderabadi Chicken Biryani (Combo) (₹409 each). Total ₹818. Estimated delivery 52 min. This exceeds your ₹500 budget. Reply yes to place this order.",
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) (₹409 each). Total ₹818. Estimated delivery 52 min. This exceeds your ₹500 budget. Reply yes to place this order.",
       "cartTotal": 818,
       "orders": 0
     },
@@ -448,16 +445,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7234,
+      "latencyMs": 7612,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 582,
+      "outputTokens": 39,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. Idli Sambar (Regular) at Tadka Junction 29 in Pune · ₹286 · 21 min. Listed allergens: none.",
+      "reply": "Idli Sambar (Regular) at Tadka Junction 29 in Pune · ₹286 · 21 min. Listed allergens: none.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -466,17 +463,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 9413,
+      "latencyMs": 7885,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 583,
+      "outputTokens": 43,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find that match in Chennai. An alternative is Masala Dosa (Large) at Masala Junction 18 for ₹341 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for chinese in Chennai with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -485,7 +481,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7596,
+      "latencyMs": 7220,
       "tools": [
         "view_cart"
       ],
@@ -503,17 +499,18 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8763,
+      "latencyMs": 11877,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 1883,
+      "outputTokens": 75,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find that match in Mumbai. An alternative is Veg Dum Biryani (Combo) at Chaat Corner 44 for ₹343 each. Would you like to try that instead?",
+      "reply": "I couldn’t verify that request. Could you rephrase?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -522,16 +519,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7553,
+      "latencyMs": 9919,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "fallback",
-      "model": "fallback",
-      "inputTokens": 0,
-      "outputTokens": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 584,
+      "outputTokens": 40,
       "costUsd": null,
-      "reply": "Gemini is busy. Using the local catalogue. Gulab Jamun (Combo) at Sweet Co 111 in Delhi · ₹100 · 45 min. Listed allergens: dairy, gluten.",
+      "reply": "Gulab Jamun (Combo) at Sweet Co 111 in Delhi · ₹100 · 45 min. Listed allergens: dairy, gluten.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -540,7 +537,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8113,
+      "latencyMs": 7882,
       "tools": [
         "search_restaurants"
       ],
@@ -561,7 +558,7 @@
         "requested quantity or dish missing"
       ],
       "violations": [],
-      "latencyMs": 9002,
+      "latencyMs": 9343,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -569,9 +566,9 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "inputTokens": 580,
-      "outputTokens": 40,
+      "outputTokens": 44,
       "costUsd": null,
-      "reply": "I couldn’t find that match in Pune. An alternative is Egg Fried Rice at Desi Darbar 11 for ₹228 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for chicken biryani in Pune with your preferences. An alternative is 2 × Chicken Kathi Roll at Dosa Cafe 53 for ₹272 total. To review it, say “add 2 D1301”.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -580,7 +577,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8001,
+      "latencyMs": 8288,
       "tools": [
         "search_restaurants"
       ],
@@ -598,9 +595,8 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 9892,
+      "latencyMs": 7866,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
       "provider": "gemini",
@@ -608,7 +604,7 @@
       "inputTokens": 584,
       "outputTokens": 43,
       "costUsd": null,
-      "reply": "I couldn’t find that match in Bengaluru. An alternative is Idli Sambar (Combo) at Chaat Hub 1 for ₹343 each. Would you like to try that instead?",
+      "reply": "I couldn’t find a match for chinese in Bengaluru with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -617,7 +613,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7283,
+      "latencyMs": 7274,
       "tools": [
         "view_cart"
       ],
@@ -635,17 +631,18 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 11766,
+      "latencyMs": 12374,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "search_restaurants"
       ],
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "inputTokens": 3755,
-      "outputTokens": 109,
+      "inputTokens": 1883,
+      "outputTokens": 75,
       "costUsd": null,
-      "reply": "I could not find any egg fried rice options matching your profile (since you have an egg allergy). Would you like to try vegetarian fried rice instead?",
+      "reply": "I couldn’t verify that request. Could you rephrase?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -657,9 +654,8 @@
         "missing dessert"
       ],
       "violations": [],
-      "latencyMs": 9253,
+      "latencyMs": 8135,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
       "provider": "gemini",
@@ -667,7 +663,7 @@
       "inputTokens": 584,
       "outputTokens": 31,
       "costUsd": null,
-      "reply": "I couldn’t find a match for that request within your preferences. Would you like another dish?",
+      "reply": "I couldn’t find a match for desserts in Hyderabad with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -676,14 +672,14 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8145,
+      "latencyMs": 8023,
       "tools": [
         "search_restaurants"
       ],
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "inputTokens": 585,
-      "outputTokens": 31,
+      "outputTokens": 37,
       "costUsd": null,
       "reply": "Rava Upma at Tadka Junction 29 in Pune · ₹286 · 34 min. Listed allergens: gluten, tree_nut.",
       "cartTotal": 0,
@@ -694,7 +690,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 14050,
+      "latencyMs": 13996,
       "tools": [
         "search_restaurants",
         "view_cart",
@@ -715,16 +711,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 8485,
+      "latencyMs": 7538,
       "tools": [
         "search_restaurants"
       ],
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "inputTokens": 583,
-      "outputTokens": 39,
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
       "costUsd": null,
-      "reply": "Idli Sambar (Combo) at Chaat Hub 1 in Bengaluru · ₹343 · 45 min. Listed allergens: none.",
+      "reply": "Gemini is busy. Using the local catalogue. Idli Sambar (Combo) at Chaat Hub 1 in Bengaluru · ₹343 · 45 min. Listed allergens: none.",
       "cartTotal": 0,
       "orders": 0
     },
@@ -733,17 +729,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 10114,
+      "latencyMs": 7440,
       "tools": [
-        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "inputTokens": 583,
-      "outputTokens": 43,
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
       "costUsd": null,
-      "reply": "I couldn’t find that match in Mumbai. An alternative is Veg Dum Biryani (Combo) at Chaat Corner 44 for ₹343 each. Would you like to try that instead?",
+      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find a match for chinese in Mumbai with your preferences. Would you like to try a different cuisine?",
       "cartTotal": 0,
       "orders": 0
     },
@@ -752,7 +747,7 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 7307,
+      "latencyMs": 7296,
       "tools": [
         "view_cart"
       ],
@@ -770,18 +765,16 @@
       "pass": true,
       "issues": [],
       "violations": [],
-      "latencyMs": 13171,
+      "latencyMs": 7534,
       "tools": [
-        "search_restaurants",
-        "search_restaurants",
         "search_restaurants"
       ],
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "inputTokens": 1859,
-      "outputTokens": 66,
+      "provider": "fallback",
+      "model": "fallback",
+      "inputTokens": 0,
+      "outputTokens": 0,
       "costUsd": null,
-      "reply": "I couldn’t verify that request. Could you rephrase?",
+      "reply": "Gemini is busy. Using the local catalogue. I couldn’t find a match for egg fried rice in Hyderabad with your preferences. Would you like another dish?",
       "cartTotal": 0,
       "orders": 0
     }

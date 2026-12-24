@@ -22,7 +22,7 @@ When the server lacks a Gemini key, the visibly labelled local mode handles a li
 
 EVAL_WORKERS defaults to 1. Use a low value to respect quotas. EVAL_IDS accepts comma-separated case IDs and writes recheck.json and recheck.md separately. Every run uses fresh users. Provider labels distinguish completed Gemini turns, control logic, provider fallback and local diagnostics. The problem statement requires at least 25 end-to-end intents, not a fixed number of model calls. Always report the actual mix. EVAL_FREE_TIER=1 is only appropriate when billing is disabled. This records an estimated charge of $0 and does not calculate commercial model value.
 
-The supplied data has no open paneer biryani in Pune or chicken biryani in Delhi and Pune. Mumbai and Hyderabad lack matching desserts below ₹150 for the given profiles. The original checks remain visible for 5, 15, 20, 29 and 34 even when Genie declines safely. Do not exclude those from the denominator.
+The supplied data has no paneer biryani in Pune or chicken biryani in Delhi and Pune. Mumbai and Hyderabad lack matching desserts at any price. The original checks remain visible for 5, 15, 20, 29 and 34 even when Genie declines safely. Do not exclude those from the denominator.
 
 Run `node evals/catalogue-audit.mjs` to check inventory independently. It counts dishes across all restaurants in the requested city before applying price, diet, availability or allergies. It does not read or modify the grade. The dessert name set comes from the dessert restaurants in the supplied file. The search also checks common dessert keywords.
 
