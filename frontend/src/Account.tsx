@@ -10,7 +10,15 @@ import {
 	Sparkles,
 	ShieldCheck,
 } from "lucide-react";
-import { api, auth, sample, diets, message, type Profile } from "./api";
+import {
+	api,
+	auth,
+	recoveryLink,
+	sample,
+	diets,
+	message,
+	type Profile,
+} from "./api";
 document.documentElement.dataset.theme =
 	localStorage.getItem("theme") || "light";
 export function Theme() {
@@ -44,6 +52,9 @@ export function Brand() {
 		</div>
 	);
 }
+const minPasswordLength = 8;
+const resetRedirect =
+	"https://twiggy-genie-production-7ae01097.up.railway.app/";
 function PasswordField({
 	signup,
 	confirmation = false,
@@ -71,9 +82,16 @@ function PasswordField({
 					autoCapitalize="none"
 					spellCheck={false}
 					required
-					minLength={signup && !confirmation ? 8 : undefined}
+					onInput={(e) => e.currentTarget.setCustomValidity("")}
+					minLength={signup && !confirmation ? minPasswordLength : undefined}
 					aria-invalid={mismatch || undefined}
-					aria-describedby={mismatch ? "password-error" : undefined}
+					aria-describedby={
+						mismatch
+							? "password-error"
+							: signup && !confirmation
+								? "password-help"
+								: undefined
+					}
 				/>
 				<button
 					type="button"
@@ -85,6 +103,11 @@ function PasswordField({
 					{visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
 				</button>
 			</div>
+			{signup && !confirmation && (
+				<small id="password-help" className="mt-1">
+					Use at least {minPasswordLength} characters.
+				</small>
+			)}
 			{mismatch && (
 				<p id="password-error" role="alert">
 					Passwords do not match. Please try again.
@@ -93,20 +116,138 @@ function PasswordField({
 		</div>
 	);
 }
+function newPassword(
+	form: HTMLFormElement,
+	mismatch: (value: boolean) => void,
+) {
+	const fields = new FormData(form);
+	const password = String(fields.get("password"));
+	const input = form.querySelector<HTMLInputElement>("#password");
+	if (!input) return;
+	if (Array.from(password).length < minPasswordLength) {
+		input.setCustomValidity("Use at least 8 characters.");
+		input.reportValidity();
+		return;
+	}
+	if (password !== fields.get("confirmPassword")) {
+		mismatch(true);
+		form.querySelector<HTMLInputElement>("#confirmPassword")?.focus();
+		return;
+	}
+	return password;
+}
+
+function ResetPassword() {
+	const [state, setState] = useState<
+		"checking" | "invalid" | "ready" | "saving" | "done"
+	>("checking");
+	const [error, showError] = useState("");
+	const [mismatch, setMismatch] = useState(false);
+	useEffect(() => {
+		// This client has no saved session. Only a validated recovery link can supply one.
+		void auth
+			?.getSession()
+			.then(({ data }) => {
+				history.replaceState(null, "", location.pathname);
+				setState(data.session ? "ready" : "invalid");
+			})
+			.catch(() => setState("invalid"));
+	}, []);
+	async function save(form: HTMLFormElement) {
+		if (!auth || state !== "ready") return;
+		showError("");
+		const password = newPassword(form, setMismatch);
+		if (!password) return;
+		setState("saving");
+		try {
+			const { error } = await auth.updateUser({ password });
+			if (error) throw error;
+			setState("done");
+			void auth.signOut({ scope: "local" }).catch(() => {});
+		} catch (e) {
+			const { status, code } = (e || {}) as { status?: number; code?: string };
+			if (
+				status === 401 ||
+				status === 403 ||
+				code === "session_not_found" ||
+				code === "bad_jwt"
+			) {
+				setState("invalid");
+			} else {
+				showError(message(e));
+				setState("ready");
+			}
+		}
+	}
+	if (state === "checking")
+		return <p role="status">Checking your reset link…</p>;
+	if (state === "invalid")
+		return (
+			<>
+				<h1>Reset link expired</h1>
+				<p role="alert">
+					This link is invalid or expired. Request a new one to reset your
+					password.
+				</p>
+				<a className="primary" href="/?forgot=1">
+					Request a new link
+				</a>
+			</>
+		);
+	if (state === "done")
+		return (
+			<>
+				<h1>Password updated</h1>
+				<p role="status">You can now sign in with your new password.</p>
+				<a className="primary" href="/?signin=1">
+					Sign in
+				</a>
+			</>
+		);
+	return (
+		<>
+			<h1>Set a new password</h1>
+			<form
+				onInput={() => {
+					setMismatch(false);
+					showError("");
+				}}
+				onSubmit={(event) => {
+					event.preventDefault();
+					void save(event.currentTarget);
+				}}
+			>
+				<PasswordField signup />
+				<PasswordField signup confirmation mismatch={mismatch} />
+				{error && <p role="alert">{error}</p>}
+				<button type="submit" className="primary" disabled={state === "saving"}>
+					{state === "saving" ? "Saving…" : "Update password"}
+				</button>
+				<a href="/?signin=1" className="link">
+					Back to sign in
+				</a>
+			</form>
+		</>
+	);
+}
 export function Login({ demo }: { demo: (t: string) => void }) {
-	const [expired] = useState(() => {
+	const [expired, clearExpired] = useState(() => {
 		const params = new URLSearchParams(location.hash.slice(1));
 		return params.has("error") || params.has("error_code");
 	});
-	const [form, showForm] = useState(expired);
-	const [signup, mode] = useState(false);
+	const params = new URLSearchParams(location.search);
+	const [form, showForm] = useState(
+		expired || params.has("forgot") || params.has("signin"),
+	);
+	const [screen, mode] = useState<"signup" | "signin" | "forgot">(
+		params.has("forgot") ? "forgot" : "signin",
+	);
+	const signup = screen === "signup";
+	const forgot = screen === "forgot";
+	const [sent, setSent] = useState(false);
 	const [mismatch, setMismatch] = useState(false);
 	const [busy, wait] = useState(false);
-	const [note, say] = useState(
-		expired
-			? "This link is invalid or expired. Use the newest email, or request a fresh link below."
-			: "",
-	);
+	const [note, say] = useState("");
 	const [email, setEmail] = useState("");
 	const [checkInbox, confirm] = useState(expired);
 	const [now, tick] = useState(Date.now);
@@ -116,7 +257,11 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 	const remaining = (action: string) =>
 		Math.max(0, Math.ceil(((deadlines[action + key] || 0) - now) / 1000));
 	const emailWait = remaining("email:");
-	const submitWait = signup ? emailWait : remaining("login:");
+	const submitWait = forgot
+		? remaining("reset:")
+		: signup
+			? emailWait
+			: remaining("login:");
 	const counting = Boolean(emailWait || submitWait);
 	useEffect(() => {
 		if (!counting) return;
@@ -128,26 +273,34 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 		tick(start);
 		setDeadlines((previous) => ({
 			...previous,
-			[(mail ? "email:" : "login:") + key]: start + seconds * 1000,
+			[(forgot ? "reset:" : mail ? "email:" : "login:") + key]:
+				start + seconds * 1000,
 		}));
 	}
-	function switchMode(create: boolean) {
+	function switchMode(next: typeof screen) {
 		showForm(true);
-		mode(create);
+		mode(next);
+		clearExpired(false);
+		setSent(false);
 		setMismatch(false);
 		say("");
 		confirm(false);
 		tick(Date.now());
 	}
-	const options = { emailRedirectTo: location.origin + "/" };
+	const options = { emailRedirectTo: `${location.origin}/` };
 	async function login(
-		action: "demo" | "signin" | "signup" | "resend",
+		action: "demo" | typeof screen | "resend",
 		password = "",
 	) {
 		const mail = action === "signup" || action === "resend";
-		if (busy || (mail && emailWait) || (action === "signin" && submitWait))
+		if (
+			busy ||
+			(mail && emailWait) ||
+			((action === "signin" || action === "forgot") && submitWait)
+		)
 			return;
 		wait(true);
+		clearExpired(false);
 		say("");
 		try {
 			if (action === "demo") {
@@ -160,6 +313,15 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 				return;
 			}
 			if (!auth) return;
+			if (action === "forgot") {
+				const { error } = await auth.resetPasswordForEmail(address, {
+					redirectTo: resetRedirect,
+				});
+				if (error) throw error;
+				pause(true, 60);
+				setSent(true);
+				return;
+			}
 			if (action === "resend") {
 				const result = await auth.resend({
 					type: "signup",
@@ -176,7 +338,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 				if (result.data.session) return;
 			}
 			pause(true, 60);
-			mode(false);
+			mode("signin");
 			confirm(true);
 		} catch (error) {
 			const { code, status } = (error || {}) as {
@@ -190,11 +352,11 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 				const delay = message(error).match(/(\d+)\s*seconds?\b/i);
 				pause(mail, delay ? Number(delay[1]) : 60);
 				if (mail) {
-					mode(false);
+					mode("signin");
 					confirm(true);
 				}
 				say(
-					mail
+					mail || forgot
 						? delay
 							? "Please wait before requesting another email."
 							: "Email limit reached. Your newest link may still work. If the limit continues, try again later."
@@ -213,33 +375,70 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 					<Theme />
 				</div>
 				<div className="login">
-					{form && auth ? (
+					{recoveryLink && auth ? (
+						<ResetPassword />
+					) : form && auth ? (
 						<>
 							<button
 								type="button"
 								className="link"
+								disabled={busy}
 								onClick={() => {
+									if (forgot) {
+										switchMode("signin");
+										return;
+									}
 									showForm(false);
 									confirm(false);
 									say("");
 								}}
 							>
-								← Back
+								{forgot ? "← Back to sign in" : "← Back"}
 							</button>
 							<h1>
-								{signup
-									? "Join Twiggy Genie"
-									: checkInbox
-										? "Check your inbox"
-										: "Welcome back"}
+								{expired
+									? "Link expired"
+									: forgot
+										? sent
+											? "Check your inbox"
+											: "Reset your password"
+										: signup
+											? "Join Twiggy Genie"
+											: checkInbox
+												? "Check your inbox"
+												: "Welcome back"}
 							</h1>
-							{checkInbox && (
+							{forgot && (
+								<p role="status">
+									{sent
+										? "If an account exists for this email, we’ve sent a reset link. Open the newest email to choose a new password."
+										: "Enter your account email and we’ll send a password reset link."}
+								</p>
+							)}
+							{checkInbox && !forgot && (
 								<div className="confirmation">
-									<p role="status">
-										Open the newest confirmation email. In Gmail, expand “Show
-										quoted text” if the link is hidden. After confirming, you
-										can sign in here.
-									</p>
+									{expired ? (
+										<>
+											<p role="alert">
+												This link is invalid or expired. For a password reset,
+												request a new link. To confirm a new account, enter your
+												email below and resend the confirmation.
+											</p>
+											<button
+												className="link mb-3"
+												type="button"
+												onClick={() => switchMode("forgot")}
+											>
+												Request a new password reset link
+											</button>
+										</>
+									) : (
+										<p role="status">
+											Open the newest confirmation email. In Gmail, expand “Show
+											quoted text” if the link is hidden. After confirming, you
+											can sign in here.
+										</p>
+									)}
 									<button
 										type="button"
 										className="link"
@@ -252,7 +451,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 										}}
 									>
 										{emailWait
-											? "Try again in " + emailWait + "s"
+											? `Try again in ${emailWait}s`
 											: "Resend confirmation email"}
 									</button>
 								</div>
@@ -261,17 +460,14 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 								onInput={() => setMismatch(false)}
 								onSubmit={(e) => {
 									e.preventDefault();
-									const fields = new FormData(e.currentTarget);
-									const password = String(fields.get("password"));
-									if (signup && password !== fields.get("confirmPassword")) {
-										say("");
-										setMismatch(true);
-										e.currentTarget
-											.querySelector<HTMLInputElement>("#confirmPassword")
-											?.focus();
+									if (forgot) {
+										void login("forgot");
 										return;
 									}
-									void login(signup ? "signup" : "signin", password);
+									const password = signup
+										? newPassword(e.currentTarget, setMismatch)
+										: String(new FormData(e.currentTarget).get("password"));
+									if (password) void login(screen, password);
 								}}
 							>
 								<label>
@@ -286,15 +482,23 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 										readOnly={busy}
 										onChange={(event) => {
 											setEmail(event.target.value);
+											setSent(false);
 											say("");
 											tick(Date.now());
 										}}
 									/>
 								</label>
-								<PasswordField
-									key={signup ? "new" : "current"}
-									signup={signup}
-								/>
+								{!forgot && <PasswordField key={screen} signup={signup} />}
+								{!signup && !forgot && !expired && (
+									<button
+										type="button"
+										className="link self-end"
+										disabled={busy}
+										onClick={() => switchMode("forgot")}
+									>
+										Forgot password?
+									</button>
+								)}
 								{signup && (
 									<PasswordField signup confirmation mismatch={mismatch} />
 								)}
@@ -304,34 +508,42 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 									disabled={busy || submitWait > 0}
 								>
 									{submitWait
-										? "Try again in " + submitWait + "s"
-										: signup
-											? "Create account"
-											: "Sign in"}{" "}
+										? `Try again in ${submitWait}s`
+										: forgot
+											? sent
+												? "Resend reset link"
+												: "Send reset link"
+											: signup
+												? "Create account"
+												: "Sign in"}{" "}
 									<ArrowRight />
 								</button>
-								{!signup && !checkInbox && (
-									<button
-										type="button"
-										className="link"
-										disabled={busy}
-										onClick={() => {
-											confirm(true);
-											say("");
-										}}
-									>
-										Need a confirmation email?
-									</button>
+								{!forgot && (
+									<>
+										{!signup && !checkInbox && (
+											<button
+												type="button"
+												className="link"
+												disabled={busy}
+												onClick={() => {
+													confirm(true);
+													say("");
+												}}
+											>
+												Need a confirmation email?
+											</button>
+										)}
+										<button
+											type="button"
+											disabled={busy}
+											onClick={() => switchMode(signup ? "signin" : "signup")}
+										>
+											{signup
+												? "Already registered? Sign in"
+												: "New here? Create account"}
+										</button>
+									</>
 								)}
-								<button
-									type="button"
-									disabled={busy}
-									onClick={() => switchMode(!signup)}
-								>
-									{signup
-										? "Already registered? Sign in"
-										: "New here? Create account"}
-								</button>
 							</form>
 						</>
 					) : (
@@ -364,7 +576,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 										className="bordered"
 										disabled={busy}
 										onClick={() => {
-											switchMode(false);
+											switchMode("signin");
 										}}
 									>
 										Sign in
@@ -376,7 +588,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 									type="button"
 									className="link"
 									onClick={() => {
-										switchMode(true);
+										switchMode("signup");
 									}}
 								>
 									Create account

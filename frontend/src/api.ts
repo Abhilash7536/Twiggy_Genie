@@ -2,9 +2,17 @@
 import { createClient } from "@supabase/supabase-js";
 const { VITE_API_URL, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY } =
 	import.meta.env;
+// Read the flow before Supabase validates the link and clears the URL fragment.
+// Recovery credentials belong only to this page, never to a saved shopping session.
+export const recoveryLink =
+	new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
 export const auth =
 	VITE_SUPABASE_URL && VITE_SUPABASE_PUBLISHABLE_KEY
-		? createClient(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY).auth
+		? createClient(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, {
+				auth: recoveryLink
+					? { persistSession: false, autoRefreshToken: false }
+					: {},
+			}).auth
 		: null;
 export const diets = {
 	veg: "Vegetarian",

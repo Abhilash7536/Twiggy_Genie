@@ -19,6 +19,38 @@ try {
 		if (url.pathname.startsWith("/auth/v1/")) {
 			const path = url.pathname.split("/").at(-1);
 			calls.push(path);
+			if (path === "recover") {
+				assert.equal(req.method(), "POST");
+				assert.equal(req.postDataJSON().email, "test@example.com");
+				assert.equal(
+					url.searchParams.get("redirect_to"),
+					"https://twiggy-genie-production-7ae01097.up.railway.app/",
+				);
+				assert(!Object.hasOwn(req.postDataJSON(), "password"));
+				if (calls.filter((c) => c === "recover").length === 2)
+					return route.fulfill({
+						status: 429,
+						json: {
+							error_code: "over_email_send_rate_limit",
+							msg: "Please retry after 14 seconds.",
+						},
+					});
+				return route.fulfill({ json: {} });
+			}
+			if (path === "user") {
+				assert.equal(
+					req.headers().authorization,
+					"Bearer recovery.mock.access",
+				);
+				if (req.method() === "PUT") {
+					assert.equal(req.postDataJSON().password, "12345678");
+					assert(!Object.hasOwn(req.postDataJSON(), "confirmPassword"));
+				} else assert.equal(req.method(), "GET");
+				return route.fulfill({
+					json: { id: "recovering", email: "test@example.com" },
+				});
+			}
+			if (path === "logout") return route.fulfill({ status: 204 });
 			if (path === "signup") {
 				assert.equal(req.postDataJSON().password, "example-password");
 				assert(!Object.hasOwn(req.postDataJSON(), "confirmPassword"));
@@ -75,12 +107,75 @@ try {
 	await page
 		.getByRole("button", { name: "Resend confirmation email" })
 		.waitFor();
-	await page.getByRole("button", { name: /Back/ }).click();
 	const button = (name) => page.getByRole("button", { name, exact: true });
+	await button("Request a new password reset link").click();
+	await button("← Back to sign in").click();
+	await button("Forgot password?").click();
+	assert.equal(await page.locator("input[type=password]").count(), 0);
+	await page.getByLabel("Email", { exact: true }).fill("test@example.com");
+	await button("Send reset link").click();
+	await page.getByText(/if an account exists/i).waitFor();
+	const cooldown = page.getByRole("button", { name: /Try again in \d+s/i });
+	assert(await cooldown.isDisabled());
+	await page.clock.fastForward(61000);
+	await button("Resend reset link").click();
+	await page.getByText(/please wait before requesting/i).waitFor();
+	assert.match(await cooldown.innerText(), /1[34]s/);
+	assert.deepEqual(calls, ["recover", "recover"]);
+	await button("← Back to sign in").click();
+	assert(await button("Sign in").isEnabled());
+	await page.goto(new URL("/?bad=1#type=recovery", origin).href);
+	await page.getByRole("heading", { name: "Reset link expired" }).waitFor();
+	assert.equal(await page.locator("input[type=password]").count(), 0);
+	await page.getByRole("link", { name: "Request a new link" }).click();
+	await button("Send reset link").waitFor();
+	await page.goto(
+		new URL(
+			"/#access_token=recovery.mock.access&refresh_token=mock-refresh&expires_in=3600&token_type=bearer&type=recovery",
+			origin,
+		).href,
+	);
+	await page.getByRole("heading", { name: "Set a new password" }).waitFor();
+	assert.equal(new URL(page.url()).hash, "");
+	assert(
+		!(await page.evaluate(() =>
+			JSON.stringify(localStorage).includes("recovery.mock.access"),
+		)),
+	);
+	const first = page.getByLabel("Password", { exact: true });
+	const second = page.getByLabel("Confirm password", { exact: true });
+	await page.getByText(/use at least 8 characters/i).waitFor();
+	await first.fill("1234567");
+	await second.fill("1234567");
+	await button("Update password").click();
+	assert(await first.evaluate((el) => !el.validity.valid));
+	await first.fill("12345678");
+	await second.fill("12345679");
+	await button("Update password").click();
+	await page.getByText(/passwords do not match/i).waitFor();
+	assert.deepEqual(calls, ["recover", "recover", "user"]);
+	await second.fill("12345678");
+	await button("Update password").click();
+	await page.getByRole("heading", { name: "Password updated" }).waitFor();
+	await page.waitForFunction(() => !document.querySelector("input"));
+	await page.getByRole("link", { name: "Sign in" }).click();
+	await button("Forgot password?").waitFor();
+	assert.deepEqual(calls, ["recover", "recover", "user", "user", "logout"]);
+	console.log(
+		"Reset request, Railway redirect, retry timer, invalid link, validated session, length, mismatch, save and sign-in passed",
+	);
+	calls.length = 0;
+	await page.getByRole("button", { name: /Back/ }).click();
 	await button("Create account").click();
 	await page.getByLabel("Email", { exact: true }).fill("test@example.com");
 	const password = page.getByLabel("Password", { exact: true });
 	const confirmation = page.getByLabel("Confirm password", { exact: true });
+	await page.getByText(/use at least 8 characters/i).waitFor();
+	await password.fill("1234567");
+	await confirmation.fill("1234567");
+	await button("Create account").click();
+	assert(await password.evaluate((el) => !el.validity.valid));
+	assert.deepEqual(calls, []);
 	await password.fill("example-password");
 	await confirmation.fill("example-password ");
 	assert.equal(await password.getAttribute("type"), "password");

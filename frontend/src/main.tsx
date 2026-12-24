@@ -21,6 +21,7 @@ import {
 import {
 	api,
 	auth,
+	recoveryLink,
 	diets,
 	message,
 	sample,
@@ -42,11 +43,12 @@ import "./styles.css";
 
 function App() {
 	const [session, login] = useState({
-		token: sessionStorage.getItem("demo") || "",
+		token: recoveryLink ? "" : sessionStorage.getItem("demo") || "",
 		id: "demo",
 		email: "",
 	});
 	useEffect(() => {
+		if (recoveryLink) return;
 		const sub = auth?.onAuthStateChange((_, s) => {
 			if (s)
 				login({
