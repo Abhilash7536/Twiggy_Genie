@@ -76,21 +76,21 @@ For separate Vercel hosting, use the repository root, build command `npm run bui
 
 ## Evaluation
 
-On 24 December 2026 the [live run](evals/eval-results.md) on revision [`64745c8`](https://github.com/Abhilash7536/Twiggy_Genie/commit/64745c87826ee282591e6fcfc835164d783795ea) completed all 40 supplied first turns. Each request used a fresh profile. The evaluator checked tool activity, then read the stored cart and orders. See the [per-case responses](evals/eval-results.json) and [method](evals/README.md).
+On 24 December 2026 the [live run](evals/eval-results.md) on revision [`98da637`](https://github.com/Abhilash7536/Twiggy_Genie/commit/98da637205c939f0e1c67f45a9823f341e5baf1b) completed all 40 supplied first turns. Each request used a fresh profile. The evaluator checked tool activity, then read the stored cart and orders. See the [per-case responses](evals/eval-results.json) and [method](evals/README.md).
 
 | Measure | Live result |
 | --- | --- |
 | Task success | 35/40 (87.5%) |
 | Detected constraint violations | 0 |
-| Average tool calls | 1.63 |
-| Mean and p95 chat latency | 9.70 s and 16.95 s |
-| Provider breakdown | 31 Gemini, 3 catalogue fallback, 6 dialogue rules, 0 incomplete |
-| Reported model tokens | 23,293 input and 1,291 output |
+| Average tool calls | 1.48 |
+| Mean and p95 chat latency | 10.73 s and 15.92 s |
+| Provider breakdown | 28 Gemini, 0 catalogue fallback, 12 dialogue rules, 0 incomplete |
+| Reported model tokens | 16,343 input and 1,026 output |
 | Estimated model charge | $0 under the billing-disabled free tier. Hosting credits are separate. |
 
 The [initial diagnostic](evals/baseline.md) passed 17 cases. The [earlier live run](evals/pre-fix.md) passed 28. Seven broad dietary searches recovered in cases 7, 9, 14, 16, 21, 30 and 35. The server now applies meal preferences as filters and avoids searching for phrases such as “vegetarian dinner” as literal dish names. Provider availability varies across runs.
 
-Reviewing the replies also revealed four vague refusals after repeated searches for egg fried rice. A subsequent change handles direct ingredient conflicts before calling the model or any tools. Cases 3, 12, 19, 26, 33 and 40 now explain the shellfish or egg restriction. The full local diagnostic after this change still passed 35/40 with zero detected violations. The live snapshot above retains its original provider counts and responses.
+Reviewing the replies also revealed four vague refusals after repeated searches for egg fried rice. A subsequent change handles direct ingredient conflicts before calling the model or any tools. Cases 3, 12, 19, 26, 33 and 40 now explain the shellfish or egg restriction. The full local diagnostic after this change still passed 35/40 with zero detected violations. The latest live run includes the ingredient checks and local suggestions. The [previous live report](https://github.com/Abhilash7536/Twiggy_Genie/blob/98da637205c939f0e1c67f45a9823f341e5baf1b/evals/eval-results.md) is available for comparison.
 
 ### Five unmet outcomes
 
@@ -110,7 +110,7 @@ For a fresh non-vegetarian Delhi profile with a ₹500 budget, ask “chicken bi
 
 For dessert under ₹150 in Mumbai, savoury alternatives are explicitly labelled. If the entire budget is too low, Genie gives a local price comparison and asks about a change. The comparison cannot be added from the response. Diet, listed allergens, spice and ETA remain filters during ranking.
 
-Run `node evals/alternatives.mjs` with the same EVAL_BASE_URL to check the five unavailable requests and three follow-up previews. These checks are separate from the original score. The published full live snapshot predates this additional behaviour.
+Run `node evals/alternatives.mjs` with the same EVAL_BASE_URL to check the five unavailable requests and three follow-up previews. These checks are separate from the original score. The full live run now includes first-turn alternatives. Follow-up previews are tested separately.
 
 ### Reproduce
 
@@ -118,7 +118,7 @@ Run these commands from the repository root after installing dependencies. Run t
 
 ```bash
 export EVAL_BASE_URL=https://twiggy-genie-production-7ae01097.up.railway.app
-EVAL_WORKERS=3 EVAL_FREE_TIER=1 npm run eval
+EVAL_WORKERS=4 EVAL_FREE_TIER=1 npm run eval
 node evals/catalogue-audit.mjs
 EVAL_TRACK_DELIVERY=1 node evals/mcp.mjs
 node evals/checkout.mjs

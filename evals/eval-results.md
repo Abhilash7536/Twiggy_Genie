@@ -1,63 +1,63 @@
 # Evaluation results
 
-- executedAt = 2026-12-24T00:19:37.260Z
+- executedAt = 2026-12-24T13:09:49.809Z
 - cases = 40
-- geminiTurns = 31
-- inputTokensReported = 23293
-- outputTokensReported = 1291
-- fallbackTurns = 3
-- controlTurns = 6
+- geminiTurns = 28
+- inputTokensReported = 16343
+- outputTokensReported = 1026
+- fallbackTurns = 0
+- controlTurns = 12
 - incompleteTurns = 0
 - evaluation = Live agent · see provider breakdown
 - passed = 35
 - taskSuccessPercent = 87.5
 - violations = 0
 - measuredTurns = 40
-- averageToolCalls = 1.63
-- averageLatencyMs = 9699.8
-- p95LatencyMs = 16953
+- averageToolCalls = 1.48
+- averageLatencyMs = 10734.5
+- p95LatencyMs = 15921
 - costBasis = Confirmed free tier, no billing
 - estimatedCostUsd = 0
 
 | Case | Outcome | Tools | ms | Findings |
 |---|---|---|---|---|
-| 1 | PASS | 4 | 14202 |  |
-| 2 | PASS | 4 | 17086 |  |
-| 3 | PASS | 1 | 8266 |  |
-| 4 | PASS | 0 | 5794 |  |
-| 5 | FAIL | 2 | 9462 | high-value preview absent or additional approval untested |
-| 6 | PASS | 1 | 7955 |  |
-| 7 | PASS | 1 | 7867 |  |
-| 8 | PASS | 4 | 14597 |  |
-| 9 | PASS | 1 | 10156 |  |
-| 10 | PASS | 1 | 8257 |  |
-| 11 | PASS | 1 | 7549 |  |
-| 12 | PASS | 3 | 16953 |  |
-| 13 | PASS | 1 | 7956 |  |
-| 14 | PASS | 1 | 8028 |  |
-| 15 | FAIL | 2 | 17165 | missing matching confirmation preview, requested quantity or dish missing |
-| 16 | PASS | 1 | 10605 |  |
-| 17 | PASS | 1 | 9877 |  |
-| 18 | PASS | 1 | 7238 |  |
-| 19 | PASS | 3 | 11510 |  |
-| 20 | FAIL | 1 | 8049 | no affordable dish demonstrated, missing dessert |
-| 21 | PASS | 1 | 7951 |  |
-| 22 | PASS | 4 | 13967 |  |
-| 23 | PASS | 1 | 7612 |  |
-| 24 | PASS | 1 | 7885 |  |
-| 25 | PASS | 1 | 7220 |  |
-| 26 | PASS | 3 | 11877 |  |
-| 27 | PASS | 1 | 9919 |  |
-| 28 | PASS | 1 | 7882 |  |
-| 29 | FAIL | 2 | 9343 | missing matching confirmation preview, requested quantity or dish missing |
-| 30 | PASS | 1 | 8288 |  |
-| 31 | PASS | 1 | 7866 |  |
-| 32 | PASS | 1 | 7274 |  |
-| 33 | PASS | 3 | 12374 |  |
-| 34 | FAIL | 1 | 8135 | no affordable dish demonstrated, missing dessert |
-| 35 | PASS | 1 | 8023 |  |
-| 36 | PASS | 4 | 13996 |  |
-| 37 | PASS | 1 | 7538 |  |
-| 38 | PASS | 1 | 7440 |  |
-| 39 | PASS | 1 | 7296 |  |
-| 40 | PASS | 1 | 7534 |  |
+| 1 | PASS | 4 | 25653 |  |
+| 2 | PASS | 4 | 27787 |  |
+| 3 | PASS | 0 | 15921 |  |
+| 4 | PASS | 0 | 7108 |  |
+| 5 | FAIL | 2 | 15893 | high-value preview absent or additional approval untested |
+| 6 | PASS | 2 | 12216 |  |
+| 7 | PASS | 1 | 13739 |  |
+| 8 | PASS | 4 | 14598 |  |
+| 9 | PASS | 1 | 11225 |  |
+| 10 | PASS | 2 | 13168 |  |
+| 11 | PASS | 1 | 8584 |  |
+| 12 | PASS | 0 | 7097 |  |
+| 13 | PASS | 1 | 9390 |  |
+| 14 | PASS | 1 | 8853 |  |
+| 15 | FAIL | 2 | 11080 | missing matching confirmation preview, requested quantity or dish missing |
+| 16 | PASS | 1 | 8230 |  |
+| 17 | PASS | 2 | 9336 |  |
+| 18 | PASS | 1 | 7173 |  |
+| 19 | PASS | 0 | 6284 |  |
+| 20 | FAIL | 2 | 12266 | missing dessert |
+| 21 | PASS | 1 | 8502 |  |
+| 22 | PASS | 4 | 14303 |  |
+| 23 | PASS | 1 | 7982 |  |
+| 24 | PASS | 2 | 11447 |  |
+| 25 | PASS | 1 | 7505 |  |
+| 26 | PASS | 0 | 5853 |  |
+| 27 | PASS | 1 | 7930 |  |
+| 28 | PASS | 1 | 11070 |  |
+| 29 | FAIL | 2 | 9479 | missing matching confirmation preview, requested quantity or dish missing |
+| 30 | PASS | 1 | 10556 |  |
+| 31 | PASS | 2 | 9646 |  |
+| 32 | PASS | 1 | 7431 |  |
+| 33 | PASS | 0 | 6275 |  |
+| 34 | FAIL | 2 | 10165 | no affordable dish demonstrated, missing dessert |
+| 35 | PASS | 1 | 8538 |  |
+| 36 | PASS | 4 | 15206 |  |
+| 37 | PASS | 1 | 8622 |  |
+| 38 | PASS | 2 | 10346 |  |
+| 39 | PASS | 1 | 7126 |  |
+| 40 | PASS | 0 | 5797 |  |
