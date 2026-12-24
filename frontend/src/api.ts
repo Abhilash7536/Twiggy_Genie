@@ -97,12 +97,12 @@ export function api(token: string) {
 		signal?: AbortSignal,
 	) {
 		const res = await fetch(
-			(VITE_API_URL || "").replace(/\/$/, "") + "/api/" + path,
+			`${(VITE_API_URL || "").replace(/\/$/, "")}/api/${path}`,
 			{
 				method,
 				signal: signal || AbortSignal.timeout(60000),
 				headers: {
-					...(token ? { Authorization: "Bearer " + token } : {}),
+					...(token ? { Authorization: `Bearer ${token}` } : {}),
 					...(body !== undefined ? { "Content-Type": "application/json" } : {}),
 				},
 				body: JSON.stringify(body),
@@ -113,7 +113,7 @@ export function api(token: string) {
 				sessionStorage.removeItem("demo");
 			const json = await res.json().catch(() => ({}));
 			throw new Error(
-				json.error || "Request failed (" + res.status + "). Please retry.",
+				json.error || `Request failed (${res.status}). Please retry.`,
 			);
 		}
 		return res;
@@ -156,7 +156,7 @@ export function api(token: string) {
 			return res.status === 204 ? (undefined as T) : res.json();
 		},
 		async tool<T>(name: string, args: object = {}): Promise<T> {
-			return (await request("tools/" + name, args)).json();
+			return (await request(`tools/${name}`, args)).json();
 		},
 		stream,
 	};

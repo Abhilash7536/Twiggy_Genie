@@ -9,7 +9,7 @@ try {
 	for (const width of [390, 1360]) {
 		const page = await browser.newPage({ viewport: { width, height: 850 } });
 		page.setDefaultTimeout(60000);
-		const res = await fetch(origin + "/api/eval/token", {
+		const res = await fetch(`${origin}/api/eval/token`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -23,11 +23,11 @@ try {
 		const { token } = await res.json();
 		const read = async (name) =>
 			(
-				await fetch(origin + "/api/tools/" + name, {
+				await fetch(`${origin}/api/tools/${name}`, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
-						Authorization: "Bearer " + token,
+						Authorization: `Bearer ${token}`,
 					},
 					body: "{}",
 				})
@@ -66,7 +66,7 @@ try {
 		const cart = await read("view_cart");
 		assert.equal(cart.items[0].name, name);
 		assert.equal(cart.items[0].quantity, 2);
-		assert.equal(price, "₹" + cart.total);
+		assert.equal(price, `₹${cart.total}`);
 		assert.equal((await read("list_orders")).orders.length, 0);
 		console.log(
 			"Verified 3 alternatives, selection and approval boundary",

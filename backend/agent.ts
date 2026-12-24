@@ -1,14 +1,20 @@
+import type { Cart, Dish, Line, ToolArgs, ToolResult } from "./contracts.ts";
 import { safe } from "./commerce.ts";
 
 // Dialogue policy lives outside the provider. Only a fresh user turn can authorize checkout.
-type Obj = Record<string, any>;
+type Obj = Record<string, unknown>;
+type Part = {
+	text?: string;
+	thought?: boolean;
+	functionCall?: { name: string; args?: ToolArgs; id?: string };
+};
 type Turn = {
 	message: string;
 	profile: { city: string; diet: string; budget: number; allergens: string[] };
 	history: Array<{ role: string; text: string }>;
 	pending?: Obj | null;
 	tools: Array<{ name: string; description?: string; inputSchema: Obj }>;
-	call: (name: string, args: Obj) => Promise<any>;
+	call: (name: string, args: Obj) => Promise<Obj>;
 	suggest?: (dishes: Obj[]) => void;
 	emit: (event: { type: "text"; text: string }) => void;
 };
@@ -94,7 +100,7 @@ export function constraints(s: string) {
 }
 
 type Rules = ReturnType<typeof constraints>;
-function matches(d: Obj, r: Rules) {
+function matches(d: Dish, r: Rules) {
 	return (
 		safe(
 			{
@@ -109,7 +115,7 @@ function matches(d: Obj, r: Rules) {
 		(!r.maxSpice || d.spice_level <= r.maxSpice)
 	);
 }
-function filters(args: Obj, r: Rules): Obj {
+function filters(args: ToolArgs, r: Rules): Obj {
 	const a = { ...args };
 	if (r.jain) a.diet = "jain";
 	else if (r.veg && a.diet !== "jain") a.diet = "veg";
@@ -154,7 +160,7 @@ function normalize(s: string) {
 		.replace(/[^a-z0-9]+/g, " ")
 		.trim();
 }
-function named(d: Obj, query: string) {
+function named(d: Dish, query: string) {
 	const words = normalize(d.name).split(" ");
 	return (
 		!!query &&
@@ -237,10 +243,10 @@ function request(t: string, r: Rules) {
 	return { query, quantity, restaurant, cuisine, order, specific };
 }
 
-function summary(cart: Obj) {
+function summary(cart: Cart) {
 	return (
 		cart.items
-			.map((i: Obj) => i.quantity + " × " + i.name + " (₹" + i.price + " each)")
+			.map((i: Line) => `${i.quantity} × ${i.name} (₹${i.price} each)`)
 			.join(", ") +
 		". Total ₹" +
 		cart.total +
@@ -249,12 +255,12 @@ function summary(cart: Obj) {
 		" min."
 	);
 }
-function preview(p: Obj, profile: Turn["profile"], hinglish: boolean) {
+function preview(p: Cart, profile: Turn["profile"], hinglish: boolean) {
 	return (
 		(hinglish ? "Aapka cart: " : "") +
 		summary(p) +
 		(p.total > profile.budget
-			? " This exceeds your ₹" + profile.budget + " budget."
+			? ` This exceeds your ₹${profile.budget} budget.`
 			: "") +
 		(p.total > 2000 ? " Above ₹2,000, I’ll need two approvals." : "") +
 		(hinglish ? " Order karne ke liye haan likhein. " : " ") +
@@ -292,12 +298,10 @@ async function gemini(model: string, apiKey: string, body: Obj, usage: Usage) {
 		throw new Throttled(Number.isFinite(wait) ? Math.max(1000, wait) : 60000);
 	}
 	if (!res.ok || !res.body)
-		throw new Error(
-			"Gemini unavailable (HTTP " + res.status + "). Please retry.",
-		);
-	const parts: Obj[] = [];
+		throw new Error(`Gemini unavailable (HTTP ${res.status}). Please retry.`);
+	const parts: Part[] = [];
 	let buffer = "",
-		counts: Obj = {};
+		counts: Record<string, number> = {};
 	function line(s: string) {
 		if (!s.startsWith("data:")) return;
 		const raw = s.slice(5).trim();
@@ -378,12 +382,15 @@ export async function runAgent(turn: Turn) {
 			toolCalls: calls,
 		};
 	}
-	async function call(name: string, args: Obj = {}): Promise<Obj> {
+	async function call<K extends string>(
+		name: K,
+		args: Obj = {},
+	): Promise<ToolResult<K>> {
 		if (++calls > 14)
 			throw new Error(
 				"Too many steps. Please check your cart before retrying.",
 			);
-		return turn.call(name, args);
+		return turn.call(name, args) as Promise<ToolResult<K>>;
 	}
 	const last = history.at(-1);
 	const previous = last?.role === "assistant" ? last.text.trim() : "";
@@ -401,9 +408,7 @@ export async function runAgent(turn: Turn) {
 			...(extra ? { confirm_extra: true } : {}),
 		});
 		if (p.requires_reconfirmation)
-			return finish(
-				"Please double-check the total of ₹" + p.total + ". " + again,
-			);
+			return finish(`Please double-check the total of ₹${p.total}. ${again}`);
 		if (!p.order_id)
 			throw new Error(
 				"Checkout could not be verified. Check order history before retrying.",
@@ -432,7 +437,7 @@ export async function runAgent(turn: Turn) {
 	if (option) {
 		const line = previous
 			.split("\n")
-			.find((l) => l.startsWith(option[1] + ". "));
+			.find((l) => l.startsWith(`${option[1]}. `));
 		const command = line?.match(/“(add \d{1,3} D\d{4})”$/)?.[1];
 		if (!command)
 			return finish("Please choose an option from the latest suggestions.");
@@ -510,12 +515,12 @@ export async function runAgent(turn: Turn) {
 	const conflict = hinglish
 		? "Aapki preferences ke hisaab se match nahi mila. Koi aur dish dekhein?"
 		: "I couldn’t find a match for that request within your preferences. Would you like another dish?";
-	const eligible = (d: Obj) =>
+	const eligible = (d: Dish) =>
 		matches(d, r) &&
 		!(profile.diet === "eggetarian" && d.veg_type === "nonveg");
-	const allowed = (cart: Obj) =>
+	const allowed = (cart: Cart) =>
 		cart.items.every(eligible) && cart.total <= (r.price ?? Infinity);
-	async function review(cart: Obj) {
+	async function review(cart: Cart) {
 		if (!cart.items.length)
 			return finish("Your cart is empty. What would you like to add?");
 		if (!allowed(cart))
@@ -548,7 +553,7 @@ export async function runAgent(turn: Turn) {
 		if (!order_id) return finish("Which order should I cancel?");
 		const result = await call("cancel_order", { order_id });
 		return finish(
-			"Order " + result.order_id + " is " + result.status.toLowerCase() + ".",
+			`Order ${result.order_id} is ${result.status.toLowerCase()}.`,
 		);
 	}
 	if (/\b(?:cancel|radd|clear|empty)\b/.test(t))
@@ -579,13 +584,13 @@ export async function runAgent(turn: Turn) {
 			"",
 		);
 		const lines = cart.items.filter(
-			(d: Obj) => target === "it" || named(d, target),
+			(d: Dish) => target === "it" || named(d, target),
 		);
 		if (lines.length !== 1) return finish("Which dish should I change?");
 		const line = lines[0];
-		const rest = cart.items.filter((d: Obj) => d !== line);
+		const rest = cart.items.filter((d: Dish) => d !== line);
 		const base = cart.total - line.price * line.quantity;
-		const fits = (d: Obj, n: number) =>
+		const fits = (d: Dish, n: number) =>
 			eligible(d) &&
 			rest.every(eligible) &&
 			base + d.price * n <= (r.price ?? Infinity);
@@ -598,7 +603,7 @@ export async function runAgent(turn: Turn) {
 			if (milder) {
 				if (!Number.isFinite(line.spice_level) || line.spice_level <= 1)
 					return finish(
-						"That dish cannot be made milder from this menu. " + unchanged,
+						`That dish cannot be made milder from this menu. ${unchanged}`,
 					);
 				// A relative swap can move from 5 to 4, even though an absolute mild request caps spice at 2.
 				r.spice = undefined;
@@ -610,7 +615,7 @@ export async function runAgent(turn: Turn) {
 				restaurant_id: line.restaurant_id,
 			});
 			const replacement = dishes.find(
-				(d: Obj) =>
+				(d: Dish) =>
 					d.restaurant_id === line.restaurant_id &&
 					d.id !== line.dish_id &&
 					(milder || named(d, query)) &&
@@ -618,7 +623,7 @@ export async function runAgent(turn: Turn) {
 			);
 			if (!replacement)
 				return finish(
-					"No matching replacement at that restaurant. " + unchanged,
+					`No matching replacement at that restaurant. ${unchanged}`,
 				);
 			return review(
 				await call("swap_cart_item", {
@@ -632,7 +637,7 @@ export async function runAgent(turn: Turn) {
 			return finish("Choose a quantity between 1 and 100.");
 		if (quantity && !fits(line, quantity))
 			return finish(
-				"That quantity conflicts with your budget or preferences. " + unchanged,
+				`That quantity conflicts with your budget or preferences. ${unchanged}`,
 			);
 		return review(
 			await call("update_cart", { dish_id: line.dish_id, quantity }),
@@ -641,7 +646,7 @@ export async function runAgent(turn: Turn) {
 	if (/\b(?:swap|replace|remove|make it|change to)\b/.test(t))
 		return finish("Which dish and quantity would you like instead?");
 
-	async function recommend(dishes: Obj[], quantity: number, add: boolean) {
+	async function recommend(dishes: Dish[], quantity: number, add: boolean) {
 		const choices = dishes.filter(
 			(d) => eligible(d) && d.price * quantity <= (r.price ?? Infinity),
 		);
@@ -669,7 +674,7 @@ export async function runAgent(turn: Turn) {
 				)
 			)
 				return finish(
-					reason + " Can you clarify which ingredients to exclude?",
+					`${reason} Can you clarify which ingredients to exclude?`,
 				);
 			const cap = r.price ?? profile.budget;
 			const unit = Math.floor(cap / quantity);
@@ -691,7 +696,7 @@ export async function runAgent(turn: Turn) {
 			const meat = /\bnon[ -]?veg(?:etarian)?\b/.test(t);
 			const picks = (other.dishes ?? [])
 				.filter(
-					(d: Obj) =>
+					(d: Dish) =>
 						eligible(d) &&
 						d.price <= unit &&
 						(!meat || d.veg_type === "nonveg"),
@@ -712,11 +717,11 @@ export async function runAgent(turn: Turn) {
 					);
 				}
 				return finish(
-					reason + limit + " Would you like to try a different search?",
+					`${reason}${limit} Would you like to try a different search?`,
 				);
 			}
 			turn.suggest?.(
-				picks.map((d: Obj) => ({ ...d, suggested_quantity: quantity })),
+				picks.map((d: Dish) => ({ ...d, suggested_quantity: quantity })),
 			);
 			const intro =
 				intent.cuisine === "desserts"
@@ -724,7 +729,7 @@ export async function runAgent(turn: Turn) {
 					: hinglish
 						? "Yeh local options try kar sakte hain."
 						: "Here are local alternatives ranked by relevance and rating.";
-			const lines = picks.map((d: Obj, index: number) => {
+			const lines = picks.map((d: Dish, index: number) => {
 				const rating = Number.isFinite(d.rating) ? ` · ★ ${d.rating}/5` : "";
 				return `${index + 1}. ${quantity} × ${d.name} at ${d.restaurant_name}${rating} · ₹${d.price * quantity} total · ${d.eta_minutes} min · “add ${quantity} ${d.id}”`;
 			});
@@ -748,7 +753,7 @@ export async function runAgent(turn: Turn) {
 			);
 			if (!d || !allowed(cart))
 				return finish(
-					"That would conflict with your budget or preferences. " + unchanged,
+					`That would conflict with your budget or preferences. ${unchanged}`,
 				);
 			turn.suggest?.([d]);
 			return review(await call("add_to_cart", { dish_id: d.id, quantity }));
@@ -784,8 +789,8 @@ export async function runAgent(turn: Turn) {
 		)
 	) {
 		const { orders } = await call("list_orders");
-		const recent = orders.filter((o: Obj) => o.status !== "CANCELLED");
-		const freq = new Map<string, { n: number; line: Obj }>();
+		const recent = orders.filter((o) => o.status !== "CANCELLED");
+		const freq = new Map<string, { n: number; line: Line }>();
 		for (const o of recent)
 			for (const line of o.items) {
 				const entry = freq.get(line.dish_id) ?? { n: 0, line };
@@ -810,9 +815,9 @@ export async function runAgent(turn: Turn) {
 			/^(?:please )?(?:order my usual|add my usual|reorder(?: my last order)?|order again|order my last order again)$/.test(
 				t,
 			);
-		emit("Based on your past orders, " + line.name + ". ");
+		emit(`Based on your past orders, ${line.name}. `);
 		return recommend(
-			data.dishes.filter((d: Obj) => d.id === line.dish_id),
+			data.dishes.filter((d: Dish) => d.id === line.dish_id),
 			line.quantity,
 			add,
 		);
@@ -831,7 +836,7 @@ export async function runAgent(turn: Turn) {
 		);
 		return recommend(
 			result.dishes.filter(
-				(d: Obj) =>
+				(d: Dish) =>
 					d.name === pick[1] &&
 					d.restaurant_name === pick[2] &&
 					d.price === Number(pick[3]),
@@ -840,7 +845,7 @@ export async function runAgent(turn: Turn) {
 			true,
 		);
 	}
-	async function catalogue(args: Obj = {}) {
+	async function catalogue(args: ToolArgs = {}) {
 		const { query, restaurant, cuisine, quantity, order } = intent;
 		// Meal descriptors are constraints, not dish names. Never inject speculative filters into a fully parsed meal.
 		const params = filters(
@@ -854,7 +859,7 @@ export async function runAgent(turn: Turn) {
 		);
 		const result = await call("search_restaurants", params);
 		const dishes = result.dishes.filter(
-			(d: Obj) =>
+			(d: Dish) =>
 				(!/\bnon[ -]?veg(?:etarian)?\b/.test(t) || d.veg_type === "nonveg") &&
 				(!query || named(d, query)) &&
 				(!restaurant || normalize(d.restaurant_name) === normalize(restaurant)),
@@ -890,7 +895,7 @@ export async function runAgent(turn: Turn) {
 		const allergen = blocked.replaceAll("_", " ");
 		return finish(
 			hinglish
-				? "Aap " + allergen + " avoid karte hain. Koi aur dish dekhein?"
+				? `Aap ${allergen} avoid karte hain. Koi aur dish dekhein?`
 				: "You asked to avoid " +
 						allergen +
 						", so I won’t add this dish. Would you like another option?",
@@ -903,7 +908,7 @@ export async function runAgent(turn: Turn) {
 	if (!key) return local(false);
 	if ((cooldowns.get(model) ?? 0) > Date.now()) return local(true);
 	provider = "gemini";
-	const shown = new Map<string, Obj>();
+	const shown = new Map<string, Dish>();
 	const available = tools.filter((tool) =>
 		[
 			"search_restaurants",
@@ -926,7 +931,7 @@ export async function runAgent(turn: Turn) {
 	}));
 	contents.push({ role: "user", parts: [{ text: message }] });
 	for (let step = 0; step < 3; step++) {
-		let parts: Obj[];
+		let parts: Part[];
 		try {
 			parts = await gemini(
 				model,
@@ -955,7 +960,9 @@ export async function runAgent(turn: Turn) {
 				cooldowns.set(model, Date.now() + err.delay);
 			return local(true);
 		}
-		const functions = parts.map((x) => x.functionCall).filter(Boolean);
+		const functions = parts
+			.map((x) => x.functionCall)
+			.filter((fn) => fn != null);
 		if (!functions.length) {
 			const answer = parts
 				.filter((x) => !x.thought && x.text)
@@ -998,7 +1005,7 @@ export async function runAgent(turn: Turn) {
 				!args.offset
 			)
 				return catalogue(args);
-			let data: Obj;
+			let data: Obj & { dishes?: Dish[] };
 			try {
 				data = await call(
 					name,
@@ -1022,7 +1029,7 @@ export async function runAgent(turn: Turn) {
 				};
 			}
 			const clean = safeToolData(data);
-			if (clean.orders) clean.orders = clean.orders.slice(0, 5);
+			if (Array.isArray(clean.orders)) clean.orders = clean.orders.slice(0, 5);
 			responses.push({
 				functionResponse: { name, ...(id ? { id } : {}), response: clean },
 			});

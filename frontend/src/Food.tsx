@@ -10,7 +10,7 @@ import {
 	type Results,
 	type Restaurant,
 } from "./api";
-export const money = (value: number) => "₹" + value.toLocaleString("en-IN");
+export const money = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 const photos: [RegExp, string][] = [
 	[/biryani/i, "1589302168068-964664d93dc0"],
 	[/fried rice|lemon rice|jeera/i, "1512058564366-18510be2db19"],
@@ -72,7 +72,7 @@ export function Cards({
 					<button
 						type="button"
 						className="icon favorite"
-						aria-label={"Save " + d.name}
+						aria-label={`Save ${d.name}`}
 						aria-pressed={saved.includes(d.id)}
 						onClick={() => favorite(d.id)}
 					>
@@ -107,7 +107,7 @@ export function Cards({
 									: ""}
 								{d.price <= profile.budget
 									? "Within your budget"
-									: money(d.price - profile.budget) + " above budget"}{" "}
+									: `${money(d.price - profile.budget)} above budget`}{" "}
 								for one.{" "}
 								{d.jain_friendly && d.veg_type === "veg"
 									? "Jain-friendly"
@@ -148,7 +148,7 @@ export function Explore({
 	browse: () => void;
 } & AddProps) {
 	const [filter, choose] = useState(favourites ? "Saved" : "All");
-	const viewedKey = "viewed:" + viewer + ":" + props.profile.city;
+	const viewedKey = `viewed:${viewer}:${props.profile.city}`;
 	const [viewed, remember] = useState<string[]>(() => {
 		try {
 			return JSON.parse(sessionStorage.getItem(viewedKey) || "[]");

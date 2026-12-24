@@ -139,12 +139,10 @@ app.all("/mcp", (_, res) => {
 });
 export async function connect(token: string) {
 	const client = new Client({ name: "genie-web", version: "1.0.0" });
-	const target = new URL(
-		"http://127.0.0.1:" + (process.env.PORT || 3000) + "/mcp",
-	);
+	const target = new URL(`http://127.0.0.1:${process.env.PORT || 3000}/mcp`);
 	await client.connect(
 		new StreamableHTTPClientTransport(target, {
-			requestInit: { headers: { Authorization: "Bearer " + token } },
+			requestInit: { headers: { Authorization: `Bearer ${token}` } },
 		}),
 	);
 	return client;
@@ -157,7 +155,7 @@ function stream(res: Response) {
 	});
 	res.flushHeaders();
 	return (obj: unknown) => {
-		if (!res.destroyed) res.write("data: " + JSON.stringify(obj) + "\n\n");
+		if (!res.destroyed) res.write(`data: ${JSON.stringify(obj)}\n\n`);
 	};
 }
 app.get("/api/tracking", async (_, res) => {

@@ -79,7 +79,10 @@ const ctx = {
 function client() {
 	let text = "";
 	const call = vi.fn(
-		async (name: string, _a: Record<string, unknown>): Promise<any> => {
+		async (
+			name: string,
+			_a: Record<string, unknown>,
+		): Promise<Record<string, unknown>> => {
 			if (name === "search_restaurants") return { dishes: [dish] };
 			if (name === "preview_order") return pending;
 			if (name === "place_order")
@@ -157,7 +160,7 @@ describe("MCP ordering", () => {
 		};
 		vi.stubGlobal(
 			"fetch",
-			async () => new Response("data: " + JSON.stringify(ch) + "\n\n"),
+			async () => new Response(`data: ${JSON.stringify(ch)}\n\n`),
 		);
 		const c = client();
 		await runAgent({ ...ctx, ...c, pending });
@@ -190,7 +193,8 @@ it("fails unsupported evaluation outcomes and premature checkout", () => {
 
 it("preserves a function signature while withholding hidden thought parts and descriptions", async () => {
 	vi.stubEnv("GEMINI_API_KEY", "test");
-	const requests: any[] = [];
+	const requests: { contents: { parts: { thoughtSignature?: string }[] }[] }[] =
+		[];
 	vi.stubGlobal("fetch", async (_url: string, opts: { body: string }) => {
 		requests.push(JSON.parse(opts.body));
 		const parts =

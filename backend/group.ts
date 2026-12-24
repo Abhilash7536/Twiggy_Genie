@@ -1,3 +1,4 @@
+import type { Dish } from "./contracts.ts";
 import { z } from "zod";
 import { transaction } from "./db.ts";
 import { edit, profile, safe, type Profile } from "./commerce.ts";
@@ -24,6 +25,13 @@ const actionSchema = z.discriminatedUnion("action", [
 		.strict(),
 ]);
 
+type Room = {
+	host_id: string;
+	invite: string;
+	expires_at: Date;
+	revision: string;
+};
+type Choice = Pick<Dish, "id" | "name" | "price" | "restaurant_name">;
 export function groupOrder(uid: string, body: unknown) {
 	const a = actionSchema.parse(body);
 	return transaction(async (q) => {
@@ -35,15 +43,16 @@ export function groupOrder(uid: string, body: unknown) {
 		// Serialize the review, contribution updates and one-time import on the invite.
 		const [room] =
 			a.action === "create"
-				? await q(
+				? await q<Room>(
 						`insert into group_orders(host_id) select user_id from profiles where user_id=$1
  on conflict(host_id) do update set host_id=excluded.host_id
  returning *`,
 						[uid],
 					)
-				: await q("select * from group_orders where invite=$1 for update", [
-						a.invite,
-					]);
+				: await q<Room>(
+						"select * from group_orders where invite=$1 for update",
+						[a.invite],
+					);
 		if (!room || new Date(room.expires_at).getTime() <= Date.now())
 			throw Error("Invite closed or expired. Ask for a new link.");
 		const { invite, host_id, expires_at, revision } = room;
@@ -58,7 +67,9 @@ export function groupOrder(uid: string, body: unknown) {
 				throw Error("Picks changed. Refresh to review them again.");
 		}
 		// Lock profiles in a stable order. Never return identities or preferences.
-		const members = await q(
+		const members = await q<
+			Pick<Profile, "diet" | "allergens"> & { user_id: string }
+		>(
 			`select user_id,diet,allergens from profiles where user_id in ($1,$2)
  or user_id in (select user_id from group_picks where invite=$3)
  order by user_id for update`,
@@ -68,16 +79,16 @@ export function groupOrder(uid: string, body: unknown) {
 			throw Error("Complete your profile first.");
 		const owner = await profile(q, host_id);
 		if (!owner) throw Error("Invite unavailable.");
-		const catalogue = await q(
+		const catalogue = await q<
+			Choice & Pick<Dish, "veg_type" | "jain_friendly" | "allergens">
+		>(
 			`select d.id,d.name,d.price,d.veg_type,d.jain_friendly,d.allergens,r.name restaurant_name
  from dishes d join restaurants r on r.id=d.restaurant_id
  where r.city=$1 and r.is_open order by d.rating desc,d.id` +
 				(a.action === "import" ? " for share of d,r" : ""),
 			[owner.city],
 		);
-		const menu = catalogue.filter((d) =>
-			members.every((m) => safe(m as Profile, d)),
-		);
+		const menu = catalogue.filter((d) => members.every((m) => safe(m, d)));
 		const allowed = new Set(menu.map((d) => d.id));
 		if (a.action === "set") {
 			const keys = [invite, uid, a.dish_id];
@@ -96,7 +107,7 @@ export function groupOrder(uid: string, body: unknown) {
 				);
 			}
 		}
-		const picks = await q(
+		const picks = await q<Choice & { quantity: number; mine: number }>(
 			`select d.id,d.name,d.price,r.name restaurant_name,
  sum(p.quantity)::int quantity,coalesce(sum(p.quantity) filter(where p.user_id=$2),0)::int mine
  from group_picks p join dishes d on d.id=p.dish_id join restaurants r on r.id=d.restaurant_id
@@ -107,7 +118,7 @@ export function groupOrder(uid: string, body: unknown) {
 		if (a.action === "import") {
 			if (!picks.length || !eligible)
 				throw Error("Review unavailable picks before adding to cart.");
-			const existing = await q(
+			const existing = await q<{ dish_id: string }>(
 				"select dish_id from cart_items where user_id=$1",
 				[uid],
 			);
@@ -131,7 +142,7 @@ export function groupOrder(uid: string, body: unknown) {
 				);
 			if (picks.reduce((sum, d) => sum + d.quantity, 0) > 50)
 				throw Error("A group can add up to 50 portions.");
-			const [updated] = await q(
+			const [updated] = await q<{ revision: string }>(
 				"update group_orders set revision=gen_random_uuid() where invite=$1 returning revision",
 				[invite],
 			);

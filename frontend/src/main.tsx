@@ -123,7 +123,7 @@ function Workspace({
 		const timer = setTimeout(() => notify(""), 2500);
 		return () => clearTimeout(timer);
 	}, [notice]);
-	const storageKey = "saved:" + id;
+	const storageKey = `saved:${id}`;
 	const [saved, remember] = useState<string[]>(() => {
 		try {
 			return JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -287,7 +287,7 @@ function Workspace({
 						if (e.type === "tool") {
 							answer.tools = [
 								...(answer.tools || []),
-								e.result?.error ? e.name + " failed" : e.name,
+								e.result?.error ? `${e.name} failed` : e.name,
 							];
 						}
 						render();
@@ -313,7 +313,7 @@ function Workspace({
 		void act(async () => {
 			const basket = await client.tool<Cart>("add_to_cart", { dish_id });
 			setCart(basket);
-			notify("Added to cart · " + money(basket.total));
+			notify(`Added to cart · ${money(basket.total)}`);
 		});
 	function reorder(order: Order) {
 		void act(async () => {
@@ -337,7 +337,7 @@ function Workspace({
 				if (matchMedia("(max-width:1050px)").matches) toggle("basket");
 			} catch (e) {
 				throw Error(
-					added + " of " + order.items.length + " lines added. " + message(e),
+					`${added} of ${order.items.length} lines added. ${message(e)}`,
 				);
 			}
 		});
@@ -427,7 +427,7 @@ function Workspace({
 		</button>
 	);
 	return (
-		<div className={"shell " + drawer}>
+		<div className={`shell ${drawer}`}>
 			{!drawer && profile && (
 				<nav className="quicknav mobile" aria-label="Quick navigation">
 					{destinations

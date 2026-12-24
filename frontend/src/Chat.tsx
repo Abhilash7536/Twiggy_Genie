@@ -9,7 +9,6 @@ import {
 	Check,
 	ArrowUpRight,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { diets, type Turn, type Profile } from "./api";
 import { Cards, money, Photo, type AddProps } from "./Food";
 type Recognition = {
@@ -119,8 +118,8 @@ export function Chat({
 					: "dinner";
 	const cap = money(Math.min(profile.budget, 300));
 	const ideas = [
-		["Spicy picks", "Find me a spicy dish under " + cap, "paneer"],
-		["Light & fresh", "Show me salads for " + meal, "salad"],
+		["Spicy picks", `Find me a spicy dish under ${cap}`, "paneer"],
+		["Light & fresh", `Show me salads for ${meal}`, "salad"],
 		["Comfort food", "Find biryani within my budget", "biryani"],
 	];
 	return (
@@ -128,11 +127,7 @@ export function Chat({
 			<div className="scroller">
 				<div className="inner">
 					{!turns.length && (
-						<motion.div
-							initial={{ opacity: 0, y: 6 }}
-							animate={{ opacity: 1, y: 0 }}
-							className="intro"
-						>
+						<div className="intro">
 							<div className="row greeting">
 								<Sparkles /> Hello, {profile.name?.split(" ")[0] || "foodie"}!
 							</div>
@@ -169,7 +164,7 @@ export function Chat({
 								{[
 									prefs.orders.length
 										? "Show me my usual"
-										: "Mujhe " + profile.budget + " ke andar khana chahiye",
+										: `Mujhe ${profile.budget} ke andar khana chahiye`,
 									"What can arrive in 30 minutes?",
 									"Something sweet under ₹150",
 								].map((t) => (
@@ -185,11 +180,11 @@ export function Chat({
 									</button>
 								))}
 							</div>
-						</motion.div>
+						</div>
 					)}
 					{turns.map((t, i) => (
 						<div
-							key={t.role + "-" + String(i)}
+							key={`${t.role}-${String(i)}`}
 							className={t.role}
 							ref={
 								i === turns.length - 1 && t.dishes?.[0]?.suggested_quantity
@@ -242,7 +237,7 @@ export function Chat({
 										t.text
 									)
 								) : (
-									<LoaderCircle className="animate-spin" />
+									<LoaderCircle className="motion-safe:animate-spin" />
 								)}
 							</div>
 							{!!t.dishes?.length && (
@@ -342,7 +337,11 @@ export function Chat({
 						aria-label="Send message"
 						disabled={!draft.trim() || busy}
 					>
-						{busy ? <LoaderCircle className="animate-spin" /> : <ArrowUp />}
+						{busy ? (
+							<LoaderCircle className="motion-safe:animate-spin" />
+						) : (
+							<ArrowUp />
+						)}
 					</button>
 				</form>
 				<small>

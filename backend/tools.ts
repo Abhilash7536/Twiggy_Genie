@@ -152,7 +152,7 @@ export async function invoke(uid: string, name: string, input: unknown) {
 export function safeError(error: unknown) {
 	if (error instanceof z.ZodError)
 		return error.issues
-			.map((i) => i.path.join(".") + " " + i.message)
+			.map((i) => `${i.path.join(".")} ${i.message}`)
 			.join(", ");
 	if (
 		error instanceof Error &&

@@ -58,7 +58,7 @@ try {
 			if (path === "signup" || path === "resend") {
 				assert.equal(
 					url.searchParams.get("redirect_to"),
-					new URL(origin).origin + "/",
+					`${new URL(origin).origin}/`,
 				);
 				if (path === "resend") {
 					assert.equal(req.postDataJSON().type, "signup");

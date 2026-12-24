@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 const url = process.env.EVAL_BASE_URL || "http://localhost:3000";
 async function session(budget = 500) {
-	const res = await fetch(url + "/api/eval/token", {
+	const res = await fetch(`${url}/api/eval/token`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
@@ -17,8 +17,8 @@ async function session(budget = 500) {
 	const { token } = await res.json();
 	const c = new Client({ name: "twiggy-audit", version: "1" });
 	await c.connect(
-		new StreamableHTTPClientTransport(new URL(url + "/mcp"), {
-			requestInit: { headers: { Authorization: "Bearer " + token } },
+		new StreamableHTTPClientTransport(new URL(`${url}/mcp`), {
+			requestInit: { headers: { Authorization: `Bearer ${token}` } },
 		}),
 	);
 	return c;

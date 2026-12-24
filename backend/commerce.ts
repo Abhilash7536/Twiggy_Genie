@@ -1,3 +1,10 @@
+import type {
+	Dish,
+	Restaurant,
+	Order,
+	ToolArgs,
+	ToolResult,
+} from "./contracts.ts";
 import { z } from "zod";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import { transaction, type Query } from "./db.js";
@@ -162,7 +169,7 @@ export const changeChatCity = (u: string, city: string) =>
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const createEval = (input: unknown) =>
 	transaction(async (q) => {
-		const token = "tg_" + randomBytes(32).toString("hex"),
+		const token = `tg_${randomBytes(32).toString("hex")}`,
 			u = randomUUID();
 		await q(
 			"delete from profiles where user_id in(select user_id from evaluation_sessions where expires_at<now())",
@@ -178,7 +185,7 @@ export const resolveEval = (token: string): Promise<string | undefined> =>
 	transaction(
 		async (q) =>
 			(
-				await q(
+				await q<{ user_id: string }>(
 					"select user_id from evaluation_sessions where token_hash=$1 and expires_at>now()",
 					[hash(token)],
 				)
@@ -187,8 +194,12 @@ export const resolveEval = (token: string): Promise<string | undefined> =>
 export const pending = (u: string) =>
 	transaction(
 		async (q) =>
-			(await q("select pending from conversations where user_id=$1", [u]))[0]
-				?.pending ?? null,
+			(
+				await q<{ pending: Record<string, unknown> | null }>(
+					"select pending from conversations where user_id=$1",
+					[u],
+				)
+			)[0]?.pending ?? null,
 		u,
 	);
 export const setPending = (u: string, o: unknown) =>
@@ -244,10 +255,10 @@ export function eta(
 		)
 	);
 }
-type Row = Record<string, any>;
+type MenuRow = typeof import("../data/dishes.json")[number] & { r: Restaurant };
 export function safe(
 	p: { diet: Profile["diet"]; allergens: string[] },
-	d: Row,
+	d: Pick<Dish, "name" | "veg_type" | "allergens" | "jain_friendly">,
 ) {
 	if (
 		!Array.isArray(d.allergens) ||
@@ -273,22 +284,22 @@ export function safe(
 }
 const selection =
 	"select d.*,to_jsonb(r)-'description' as r from dishes d join restaurants r on r.id=d.restaurant_id ";
-function enrich({ r, ...d }: Row, p: Profile): Row {
+function enrich({ r, ...d }: MenuRow, p: Profile): Dish {
 	return {
 		...d,
 		restaurant_name: r.name,
 		eta_minutes: eta(p, r, d.prep_minutes),
 	};
 }
-async function search(q: Query, p: Profile, a: Row, menu: boolean) {
+async function search(q: Query, p: Profile, a: ToolArgs, menu: boolean) {
 	const [r] = menu
-		? await q(
+		? await q<{ data: Restaurant }>(
 				"select to_jsonb(r)-'description' as data from restaurants r where id=$1 and city=$2",
 				[a.restaurant_id, p.city],
 			)
 		: [];
 	if (menu && !r) throw Error("Unknown restaurant in this city");
-	const rows = await q(
+	const rows = await q<MenuRow>(
 		selection +
 			"where r.city=$1 and r.is_open " +
 			(menu ? "and r.id=$2 " : "") +
@@ -328,8 +339,8 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 		const terms = new Set<string>(
 			a.alternatives_for.toLowerCase().split(/\s+/),
 		);
-		const baseName = (d: Row) => d.name.split(" (")[0].toLowerCase();
-		const score = (d: Row) =>
+		const baseName = (d: MenuRow) => d.name.split(" (")[0].toLowerCase();
+		const score = (d: MenuRow) =>
 			baseName(d)
 				.split(/\s+/)
 				.filter((word: string) => terms.has(word)).length;
@@ -365,24 +376,26 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 	};
 }
 async function cart(q: Query, u: string, p: Profile) {
-	const rows = await q(
+	const rows = await q<MenuRow>(
 		selection +
 			"join cart_items i on i.dish_id=d.id where i.user_id=$1 order by d.id for share of d,r",
 		[u],
 	);
-	const quantities = await q(
+	const quantities = await q<{ dish_id: string; quantity: number }>(
 		"select dish_id,quantity from cart_items where user_id=$1",
 		[u],
 	);
-	const items = rows.map((x): Row => {
+	const items = rows.map((x) => {
 		if (!safe(p, x) || x.r.city !== p.city || !x.r.is_open)
 			throw Error(
 				"Cart contains unavailable or restricted items. Clear it to continue.",
 			);
+		const line = quantities.find((y) => y.dish_id === x.id);
+		if (!line) throw Error("Cart changed. Please review it again.");
 		return {
 			...enrich(x, p),
 			dish_id: x.id,
-			quantity: quantities.find((y) => y.dish_id === x.id)!.quantity,
+			quantity: line.quantity,
 		};
 	});
 	return {
@@ -396,7 +409,7 @@ export async function edit(
 	u: string,
 	p: Profile,
 	name: string,
-	a: Row,
+	a: ToolArgs,
 ) {
 	if (name === "clear_cart")
 		await q("delete from cart_items where user_id=$1", [u]);
@@ -408,13 +421,13 @@ export async function edit(
 			.min(add ? 1 : 0)
 			.max(100)
 			.parse(add && a.quantity === undefined ? 1 : a.quantity);
-		const [d] = await q(selection + "where d.id=$1 for share of d,r", [
+		const [d] = await q<MenuRow>(`${selection}where d.id=$1 for share of d,r`, [
 			a.dish_id,
 		]);
-		if (!d || !d.r.is_open || d.r.city !== p.city)
+		if (!d?.r.is_open || d.r.city !== p.city)
 			throw Error("Dish unavailable or restaurant closed");
 		if (!safe(p, d)) throw Error("Diet or allergen conflict");
-		const [old] = await q(
+		const [old] = await q<{ quantity: number }>(
 			"select quantity from cart_items where user_id=$1 and dish_id=$2",
 			[u, a.dish_id],
 		);
@@ -440,8 +453,8 @@ const projection = `select o.id as order_id,o.total,o.created_at::text as create
  (select jsonb_agg((to_jsonb(d)||to_jsonb(i)||jsonb_build_object('restaurant_name',r.name,'eta_minutes',o.eta_minutes))-'order_id' order by d.id)
  from order_items i join dishes d on i.dish_id=d.id join restaurants r on d.restaurant_id=r.id where i.order_id=o.id) as items
  from orders o where user_id=$1`;
-async function order(q: Query, u: string, id?: string): Promise<Row> {
-	const [o] = await q(
+async function order(q: Query, u: string, id?: string): Promise<Order> {
+	const [o] = await q<Order>(
 		projection +
 			(id ? " and o.id=$2" : "") +
 			" order by o.created_at desc limit 1",
@@ -455,7 +468,7 @@ async function checkout(
 	u: string,
 	p: Profile,
 	preview: boolean,
-	a: Row,
+	a: ToolArgs,
 ) {
 	const c = await cart(q, u, p);
 	if (!c.items.length) throw Error("Empty cart");
@@ -491,7 +504,7 @@ async function checkout(
 	if (extra && a.confirm_extra !== true)
 		throw Error("Additional approval required");
 	await q("update order_confirmations set consumed=true where user_id=$1", [u]);
-	const [placed] = await q(
+	const [placed] = await q<{ id: string }>(
 		"insert into orders(user_id,total,delivery,eta_minutes) values($1,$2,$3,$4) returning id",
 		[
 			u,
@@ -519,7 +532,16 @@ async function checkout(
 	return order(q, u, placed.id);
 }
 // Serialize a user's writes on the profile row, including edits and checkout.
-export function execute(u: string, name: string, a: Row = {}): Promise<Row> {
+export function execute<K extends string>(
+	u: string,
+	name: K,
+	a?: ToolArgs,
+): Promise<ToolResult<K>>;
+export function execute(
+	u: string,
+	name: string,
+	a: ToolArgs = {},
+): Promise<Record<string, unknown>> {
 	return transaction(async (q) => {
 		const p = await profile(q, u, true);
 		if (!p) throw Error("Complete your profile first");
@@ -555,7 +577,7 @@ export function execute(u: string, name: string, a: Row = {}): Promise<Row> {
 				return checkout(q, u, p, name === "preview_order", a);
 			case "list_orders":
 				return {
-					orders: await q(projection + " order by o.created_at desc", [u]),
+					orders: await q(`${projection} order by o.created_at desc`, [u]),
 				};
 			case "track_order":
 				return order(q, u, a.order_id);

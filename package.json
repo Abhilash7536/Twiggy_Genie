@@ -8,7 +8,7 @@
     "seed": "node --env-file-if-exists=.env --import tsx supabase/seed.ts",
     "build": "npm run check && vite build --config frontend/vite.config.ts",
     "check": "tsc --noEmit",
-    "lint": "biome lint backend frontend/src tests evals supabase/seed.ts",
+    "lint": "biome lint backend frontend/src frontend/tests frontend/vite.config.ts tests evals supabase/seed.ts",
     "test": "vitest run tests --exclude 'frontend/**' --testTimeout=30000 --hookTimeout=120000 --maxWorkers=1",
     "eval": "node --env-file-if-exists=.env --import tsx evals/run.ts",
     "e2e": "node frontend/tests/smoke.mjs"
@@ -34,7 +34,6 @@
     "cors": "2.8.6",
     "express": "5.3.0",
     "express-rate-limit": "8.7.6",
-    "framer-motion": "15.0.3",
     "helmet": "9.0.0",
     "lucide-react": "1.95.0",
     "pg": "8.23.1",

@@ -9,11 +9,11 @@ async function check(id) {
 	const { text, profile } = intents.find((i) => i.id === id);
 	let token;
 	async function post(endpoint, body = {}) {
-		const res = await fetch(base + "/api/" + endpoint, {
+		const res = await fetch(`${base}/api/${endpoint}`, {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
-				...(token ? { Authorization: "Bearer " + token } : {}),
+				...(token ? { Authorization: `Bearer ${token}` } : {}),
 			},
 			body: JSON.stringify(body),
 			signal: AbortSignal.timeout(120000),
@@ -66,8 +66,7 @@ async function check(id) {
 			assert(!d.allergens.some((a) => profile.allergens.includes(a)));
 			if (profile.diet === "veg") assert.equal(d.veg_type, "veg");
 			assert(
-				first.reply.includes(d.name) &&
-					first.reply.includes("★ " + d.rating + "/5"),
+				first.reply.includes(d.name) && first.reply.includes(`★ ${d.rating}/5`),
 			);
 		}
 		const next = await post("chat", { message: "add option 1" });

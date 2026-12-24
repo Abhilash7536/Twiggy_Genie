@@ -1,3 +1,4 @@
+import type { ToolResult } from "../backend/contracts.ts";
 import { test, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import { app, connect } from "../backend/server.ts";
@@ -52,25 +53,28 @@ test("MCP discovery and isolation through real HTTP", async () => {
 				"cancel_order",
 			]),
 		);
-		const invoke = async (name: string, args: Record<string, unknown> = {}) => {
+		const invoke = async <K extends string>(
+			name: K,
+			args: Record<string, unknown> = {},
+		) => {
 			const r = await c.callTool({ name, arguments: args });
 			expect(r.isError, JSON.stringify(r.content)).toBeFalsy();
-			return r.structuredContent as any;
+			return r.structuredContent as ToolResult<K>;
 		};
 		const menu = await invoke("get_menu", { restaurant_id: "R001" });
 		expect(menu.restaurant.id).toBe("R001");
 		const dish = menu.dishes.find(
-			(x: any) =>
+			(x) =>
 				x.veg_type === "veg" &&
 				!x.allergens.includes("peanut") &&
 				x.price <= 500,
 		);
-		expect(dish).toBeTruthy();
+		if (!dish) throw Error("Missing test dish");
 		await invoke("add_to_cart", { dish_id: dish.id, quantity: 1 });
 		const preview = await invoke("preview_order");
 		const stolen = await request(app)
 			.post("/api/tools/place_order")
-			.set("Authorization", "Bearer " + b)
+			.set("Authorization", `Bearer ${b}`)
 			.send({ confirmation_id: preview.confirmation_id });
 		expect(stolen.status).toBe(400);
 		const placed = await invoke("place_order", {
@@ -92,7 +96,7 @@ test("chat switches city before searching and persists explicit city changes", a
 	const token = (
 		await request(app).post("/api/eval/token").send(profile).expect(200)
 	).body.token;
-	const auth = "Bearer " + token;
+	const auth = `Bearer ${token}`;
 	const chat = async (message: string) =>
 		(
 			await request(app)
@@ -137,7 +141,7 @@ test("the retired developer playground is unavailable even with a demo token", a
 	).body;
 	await request(app)
 		.post("/api/lab")
-		.set("Authorization", "Bearer " + token)
+		.set("Authorization", `Bearer ${token}`)
 		.send({ method: "list" })
 		.expect(404);
 });

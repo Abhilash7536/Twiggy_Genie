@@ -3,10 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const read = async (name) =>
 	JSON.parse(
-		await readFile(
-			new URL("../data/" + name + ".json", import.meta.url),
-			"utf8",
-		),
+		await readFile(new URL(`../data/${name}.json`, import.meta.url), "utf8"),
 	);
 const [restaurants, dishes, intents] = await Promise.all(
 	["restaurants", "dishes", "intents"].map(read),

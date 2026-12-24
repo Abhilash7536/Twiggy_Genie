@@ -1,23 +1,41 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { score } from "./score.js";
-type Row = Record<string, any>;
+import { score, type ChatEvent, type Intent } from "./score.js";
+type Result = {
+	id: number;
+	pass: boolean;
+	issues: string[];
+	violations: string[];
+	latencyMs?: number;
+	tools?: string[];
+	provider?: string;
+	model?: string;
+	inputTokens?: number;
+	outputTokens?: number;
+	costUsd?: number | null;
+};
 const base = (process.env.EVAL_BASE_URL || "http://localhost:3000").replace(
 	/\/$/,
 	"",
 );
-const intents: Row[] = JSON.parse(await readFile("data/intents.json", "utf8"));
-const results: Row[] = [];
-async function post(path: string, body: Row, token?: string) {
+const intents: (Intent & { id: number })[] = JSON.parse(
+	await readFile("data/intents.json", "utf8"),
+);
+const results: Result[] = [];
+async function post(
+	path: string,
+	body: Record<string, unknown>,
+	token?: string,
+) {
 	const res = await fetch(base + path, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
-			...(token ? { Authorization: "Bearer " + token } : {}),
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
 		},
 		body: JSON.stringify(body),
 		signal: AbortSignal.timeout(120000),
 	});
-	if (!res.ok) throw Error(path + " HTTP " + res.status);
+	if (!res.ok) throw Error(`${path} HTTP ${res.status}`);
 	return res;
 }
 const selected = process.env.EVAL_IDS?.split(",").map(Number);
@@ -26,9 +44,10 @@ if (!queue.length) throw Error("No matching intent IDs");
 const report = selected ? "evals/recheck" : "evals/eval-results";
 async function worker() {
 	while (queue.length) {
-		const intent = queue.shift()!;
+		const intent = queue.shift();
+		if (!intent) break;
 
-		const result: Row = {
+		const result: Result = {
 			id: intent.id,
 			pass: false,
 			issues: [],
@@ -44,7 +63,7 @@ async function worker() {
 				await post("/api/chat", { message: intent.text }, token)
 			).text();
 			result.latencyMs = Math.round(performance.now() - start);
-			const events: Row[] = stream
+			const events: ChatEvent[] = stream
 				.split(/\r?\n/)
 				.filter((x) => x.startsWith("data:"))
 				.map((x) => JSON.parse(x.slice(5)));
@@ -59,7 +78,7 @@ async function worker() {
 			if (failure) result.issues.push(failure.error);
 			const [cart, { orders }] = await Promise.all(
 				["view_cart", "list_orders"].map(async (name) =>
-					(await post("/api/tools/" + name, {}, token)).json(),
+					(await post(`/api/tools/${name}`, {}, token)).json(),
 				),
 			);
 			const scored = score(intent, events, cart, orders);
@@ -120,7 +139,7 @@ const summary = {
 	violations: results.reduce((n, x) => n + x.violations.length, 0),
 	measuredTurns: times.length,
 	averageToolCalls: mean(
-		results.filter((x) => x.tools).map((x) => x.tools.length),
+		results.flatMap((x) => (x.tools ? [x.tools.length] : [])),
 	),
 	averageLatencyMs: mean(times),
 	p95LatencyMs: times[Math.ceil(0.95 * times.length) - 1] ?? null,
@@ -132,15 +151,13 @@ const summary = {
 		process.env.EVAL_FREE_TIER === "1"
 			? 0
 			: results.every((x) => x.costUsd != null)
-				? results.reduce((n, x) => n + x.costUsd, 0)
+				? results.reduce((n, x) => n + (x.costUsd ?? 0), 0)
 				: null,
 };
 const md = [
 	"# Evaluation results",
 	"",
-	...Object.entries(summary).map(
-		([k, v]) => "- " + k + " = " + (v ?? "unavailable"),
-	),
+	...Object.entries(summary).map(([k, v]) => `- ${k} = ${v ?? "unavailable"}`),
 	"",
 	"| Case | Outcome | Tools | ms | Findings |",
 	"|---|---|---|---|---|",
@@ -158,10 +175,10 @@ const md = [
 	),
 ].join("\n");
 await writeFile(
-	report + ".json",
+	`${report}.json`,
 	JSON.stringify({ summary, results }, null, 2),
 );
-await writeFile(report + ".md", md + "\n");
+await writeFile(`${report}.md`, `${md}\n`);
 console.log(summary);
 if (
 	passed !== results.length ||

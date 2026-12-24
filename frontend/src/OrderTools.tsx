@@ -7,9 +7,9 @@ export function CopySummary({ cart }: { cart: Cart }) {
 	const [status, set] = useState("Copy summary");
 	const text = [
 		...cart.items.map(
-			(i) => i.quantity + " × " + i.name + " · " + money(i.quantity * i.price),
+			(i) => `${i.quantity} × ${i.name} · ${money(i.quantity * i.price)}`,
 		),
-		"Total " + money(cart.total) + " · " + cart.eta_minutes + " min",
+		`Total ${money(cart.total)} · ${cart.eta_minutes} min`,
 	].join("\n");
 	return (
 		<button

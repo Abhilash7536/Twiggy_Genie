@@ -26,11 +26,18 @@ test("ETA includes preparation and distance", () => {
 });
 import * as c from "../backend/commerce.js";
 import { beforeAll, afterAll } from "vitest";
+function required<T>(value: T | undefined): T {
+	if (value === undefined) throw Error("Expected test fixture is missing");
+	return value;
+}
+async function createUser(input: unknown) {
+	return required(await c.resolveEval(await c.createEval(input)));
+}
 let uid: string, other: string;
 beforeAll(async () => {
 	await c.init();
-	uid = (await c.resolveEval(await c.createEval(user)))!;
-	other = (await c.resolveEval(await c.createEval(user)))!;
+	uid = await createUser(user);
+	other = await createUser(user);
 }, 180000);
 afterAll(async () => {
 	await c.close();
@@ -40,7 +47,8 @@ test("tokens are distinct and unknown token rejected", async () => {
 	expect(await c.resolveEval("tg_notreal")).toBeUndefined();
 });
 test("checkout locks ownership, version and replay", async () => {
-	const call = (tool: string, args = {}) => c.execute(uid, tool, args);
+	const call = <K extends string>(tool: K, args = {}) =>
+		c.execute(uid, tool, args);
 	await call("add_to_cart", { dish_id: "D0001" });
 	expect((await c.execute(other, "view_cart", {})).items).toHaveLength(0);
 	const first = await call("preview_order");
@@ -79,7 +87,7 @@ test("high value requires second id", async () => {
 import { transaction } from "../backend/db.js";
 import dishes from "../data/dishes.json";
 import restaurants from "../data/restaurants.json";
-const location = restaurants.find((r) => !r.is_open)!;
+const location = required(restaurants.find((r) => !r.is_open));
 const allergens = [
 	"peanut",
 	"tree_nut",
@@ -109,10 +117,8 @@ test.each([0, -1, Infinity, 1.5, 1000, "1", NaN, null])(
 	},
 );
 test("closed restaurants cannot accept orders", async () => {
-	const actor = (await c.resolveEval(
-		await c.createEval({ city: location.city, diet: "nonveg" }),
-	))!;
-	const d = dishes.find((x) => x.restaurant_id === location.id)!;
+	const actor = await createUser({ city: location.city, diet: "nonveg" });
+	const d = required(dishes.find((x) => x.restaurant_id === location.id));
 	await expect(
 		c.execute(actor, "add_to_cart", { dish_id: d.id }),
 	).rejects.toThrow(/closed/);
@@ -142,7 +148,7 @@ test.each(
 		Mumbai: 1,
 	}),
 )("search %s returns filtered data only", async (city) => {
-	const actor = (await c.resolveEval(await c.createEval({ ...user, city })))!;
+	const actor = await createUser({ ...user, city });
 	const result = await c.execute(actor, "search_restaurants", {
 		max_price: 350,
 		max_eta: 50,
@@ -154,7 +160,7 @@ test.each(
 		expect(r.city).toBe(city);
 		expect(r.is_open).toBe(true);
 		expect(r.rating).toBeGreaterThanOrEqual(3.5);
-		expect(r.description).toBeUndefined();
+		expect(r).not.toHaveProperty("description");
 	}
 	for (const d of result.dishes) {
 		expect(d.price).toBeLessThanOrEqual(350);
@@ -186,10 +192,8 @@ test("scheduled status survives time passing and is terminal", async () => {
 	await expect(c.execute(uid, "cancel_order", result)).rejects.toThrow();
 });
 test("a multiword search cannot splice a dish and a restaurant together", async () => {
-	const visitor = await c.resolveEval(
-		await c.createEval({ city: "Delhi", diet: "nonveg" }),
-	);
-	const result = await c.execute(visitor!, "search_restaurants", {
+	const visitor = await createUser({ city: "Delhi", diet: "nonveg" });
+	const result = await c.execute(visitor, "search_restaurants", {
 		query: "chicken biryani",
 	});
 	for (const item of result.dishes)
@@ -197,8 +201,8 @@ test("a multiword search cannot splice a dish and a restaurant together", async 
 });
 
 test("swaps preserve counts, roll back unsafe choices and invalidate previews", async () => {
-	const id = (await c.resolveEval(await c.createEval(user)))!;
-	const call = (n: string, a = {}) => c.execute(id, n, a);
+	const id = await createUser(user);
+	const call = <K extends string>(n: K, a = {}) => c.execute(id, n, a);
 	await call("add_to_cart", { dish_id: "D0001", quantity: 2 });
 	const p = await call("preview_order");
 	const swap = (replacement_id: string) =>
@@ -208,6 +212,7 @@ test("swaps preserve counts, roll back unsafe choices and invalidate previews", 
 	const d = (await call("get_menu", { restaurant_id: "R001" })).dishes.find(
 		(x: { id: string }) => x.id !== "D0001",
 	);
+	if (!d) throw Error("Missing replacement dish");
 	expect((await swap(d.id)).items).toMatchObject([
 		{ dish_id: d.id, quantity: 2 },
 	]);
@@ -226,10 +231,9 @@ test("saved ID filtering happens before pagination and keeps dietary rules", asy
 });
 
 test("the ₹2,000 guard applies independently of the default budget", async () => {
-	const actor = (await c.resolveEval(
-		await c.createEval({ ...user, budget: 5000 }),
-	))!;
-	const call = (name: string, args = {}) => c.execute(actor, name, args);
+	const actor = await createUser({ ...user, budget: 5000 });
+	const call = <K extends string>(name: K, args = {}) =>
+		c.execute(actor, name, args);
 	await call("add_to_cart", { dish_id: "D0001", quantity: 7 });
 	const p = await call("preview_order");
 	expect(p.total).toBe(2401);
@@ -250,14 +254,12 @@ test("the ₹2,000 guard applies independently of the default budget", async () 
 });
 
 test("alternatives rank distinct names across the city before pagination", async () => {
-	const actor = (await c.resolveEval(
-		await c.createEval({
-			city: "Delhi",
-			diet: "nonveg",
-			allergens: [],
-			budget: 500,
-		}),
-	))!;
+	const actor = await createUser({
+		city: "Delhi",
+		diet: "nonveg",
+		allergens: [],
+		budget: 500,
+	});
 	const result = await c.execute(actor, "search_restaurants", {
 		alternatives_for: "chicken biryani",
 		max_price: 250,
@@ -280,13 +282,11 @@ test("alternatives rank distinct names across the city before pagination", async
 });
 
 test("an impossible budget reveals a local minimum without offering over-budget items", async () => {
-	const actor = (await c.resolveEval(
-		await c.createEval({
-			city: "Hyderabad",
-			diet: "veg",
-			allergens: ["tree_nut"],
-		}),
-	))!;
+	const actor = await createUser({
+		city: "Hyderabad",
+		diet: "veg",
+		allergens: ["tree_nut"],
+	});
 	const result = await c.execute(actor, "search_restaurants", {
 		alternatives_for: "desserts",
 		max_price: 149,

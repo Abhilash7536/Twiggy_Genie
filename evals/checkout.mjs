@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 const base = process.env.EVAL_BASE_URL || "http://localhost:3000";
 async function request(path, token, body) {
-	const res = await fetch(base + "/api/" + path, {
+	const res = await fetch(`${base}/api/${path}`, {
 		method: body ? "POST" : "GET",
 		headers: {
 			"Content-Type": "application/json",
-			...(token ? { Authorization: "Bearer " + token } : {}),
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
 		},
 		body: JSON.stringify(body),
 		signal: AbortSignal.timeout(90000),

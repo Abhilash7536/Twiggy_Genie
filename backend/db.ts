@@ -3,8 +3,11 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 import { deepStrictEqual } from "node:assert";
-type Row = Record<string, any>;
-export type Query = (sql: string, args?: unknown[]) => Promise<Row[]>;
+type Row = Record<string, unknown>;
+export type Query = <T extends Row = Row>(
+	sql: string,
+	args?: unknown[],
+) => Promise<T[]>;
 let pool: pg.Pool | undefined, local: PGlite | undefined;
 export async function transaction<T>(
 	fn: (q: Query) => Promise<T>,
@@ -17,14 +20,18 @@ export async function transaction<T>(
 	};
 	if (local)
 		return local.transaction((tx) =>
-			run(async (sql, args) => (await tx.query<Row>(sql, args)).rows),
+			run(
+				async <T extends Row>(sql: string, args?: unknown[]) =>
+					(await tx.query<T>(sql, args)).rows,
+			),
 		);
 	if (!pool) throw Error("Database not started");
 	const client = await pool.connect();
 	try {
 		await client.query("begin");
 		const result = await run(
-			async (sql, args) => (await client.query(sql, args)).rows,
+			async <T extends Row>(sql: string, args?: unknown[]) =>
+				(await client.query<T>(sql, args)).rows,
 		);
 		await client.query("commit");
 		return result;
@@ -54,7 +61,7 @@ export async function init() {
 	const ddl = ["20261222121640_commerce.sql", "20261222121641_group_orders.sql"]
 		.map((name) =>
 			readFileSync(
-				new URL("../supabase/migrations/" + name, import.meta.url),
+				new URL(`../supabase/migrations/${name}`, import.meta.url),
 				"utf8",
 			),
 		)
@@ -72,21 +79,18 @@ export async function init() {
 			["restaurants", 120],
 			["dishes", 3000],
 		] as const) {
-			const rows: Row[] = JSON.parse(
-				readFileSync(
-					new URL("../data/" + table + ".json", import.meta.url),
-					"utf8",
-				),
+			const rows: { id: string }[] = JSON.parse(
+				readFileSync(new URL(`../data/${table}.json`, import.meta.url), "utf8"),
 			);
 			if (rows.length !== n || new Set(rows.map((r) => r.id)).size !== n)
-				throw Error("Bad catalogue " + table);
+				throw Error(`Bad catalogue ${table}`);
 			const columns =
 				table === "restaurants"
 					? "name city cuisine description lat lng rating open_hours is_open price_band"
 					: "restaurant_id name veg_type jain_friendly spice_level allergens price prep_minutes rating";
 			const updates = columns
 				.split(" ")
-				.map((c) => c + "=excluded." + c)
+				.map((c) => `${c}=excluded.${c}`)
 				.join(",");
 			await q(
 				"insert into " +
@@ -101,7 +105,7 @@ export async function init() {
 				[JSON.stringify(rows)],
 			);
 			deepStrictEqual(
-				await q("select * from " + table + " order by id"),
+				await q(`select * from ${table} order by id`),
 				rows.sort((a, b) => a.id.localeCompare(b.id)),
 			);
 		}
