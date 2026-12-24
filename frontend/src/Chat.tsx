@@ -63,10 +63,12 @@ export function Chat({
 	const [draft, edit] = useState(""),
 		[listening, record] = useState(false),
 		[warning, explain] = useState("");
+	const offer = useRef<HTMLDivElement>(null);
 	const tail = useRef<HTMLDivElement>(null),
 		rec = useRef<Recognition | null>(null);
 	useEffect(() => {
-		if (turns.length || tracking)
+		if (offer.current) offer.current.scrollIntoView({ block: "start" });
+		else if (turns.length || tracking)
 			tail.current?.scrollIntoView({ block: "nearest" });
 	}, [turns, tracking]);
 	useEffect(
@@ -186,7 +188,15 @@ export function Chat({
 						</motion.div>
 					)}
 					{turns.map((t, i) => (
-						<div key={t.role + "-" + String(i)} className={t.role}>
+						<div
+							key={t.role + "-" + String(i)}
+							className={t.role}
+							ref={
+								i === turns.length - 1 && t.dishes?.[0]?.suggested_quantity
+									? offer
+									: undefined
+							}
+						>
 							{t.role === "assistant" && (
 								<div className="row">
 									<Sparkles className="accent" />
@@ -240,8 +250,18 @@ export function Chat({
 									{...prefs}
 									profile={profile}
 									items={t.dishes}
-									add={add}
-									busy={busy}
+									add={(id) => {
+										const qty = t.dishes?.find(
+											(d) => d.id === id,
+										)?.suggested_quantity;
+										if (qty) send(`add ${qty} ${id}`);
+										else add(id);
+									}}
+									busy={
+										busy ||
+										(i !== turns.length - 1 &&
+											!!t.dishes[0]?.suggested_quantity)
+									}
 								/>
 							)}
 						</div>

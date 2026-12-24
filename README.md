@@ -102,6 +102,14 @@ Run `node evals/catalogue-audit.mjs` to count matches before filtering for hours
 
 All five requests performed only catalogue searches. Each cart stayed empty and no order was placed. Genie now names the missing item and city, shows a total for a relevant alternative when possible and waits for the user to select it. See the [previous responses](https://github.com/Abhilash7536/Twiggy_Genie/blob/64745c87826ee282591e6fcfc835164d783795ea/evals/eval-results.json) for comparison. A separate ₹2,401 regression test uses a real Bengaluru menu item with a ₹5,000 budget to isolate the extra approval above ₹2,000.
 
+### How Genie handles unavailable dishes
+
+For a fresh non-vegetarian Delhi profile with a ₹500 budget, ask “chicken biryani for two”. The exact search returns nothing. A second read of the same city’s open menus ranks distinct dishes by shared words, dish rating and price. Each choice shows the total for two and an ETA. Tap **Add 2** or type **add option 1**. Genie rechecks the dish and the cart and asks for approval before placing anything.
+
+For dessert under ₹150 in Mumbai, savoury alternatives are explicitly labelled. If the entire budget is too low, Genie gives a local price comparison and asks about a change. The comparison cannot be added from the response. Diet, listed allergens, spice and ETA remain filters during ranking.
+
+Run `node evals/alternatives.mjs` with the same EVAL_BASE_URL to check the five unavailable requests and three follow-up previews. These checks are separate from the original score. The published full live snapshot predates this additional behaviour.
+
 ### Reproduce
 
 Run these commands from the repository root after installing dependencies. Run the live evaluation only with permission to use the server's model quota. Set `EVAL_FREE_TIER=1` only when billing is disabled.

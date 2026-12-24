@@ -116,7 +116,7 @@ export function Cards({
 							</p>
 						</details>
 						<div className="row justify-between mt-auto pt-3">
-							<strong>{money(d.price)}</strong>
+							<strong>{money(d.price * (d.suggested_quantity ?? 1))}</strong>
 							<button
 								type="button"
 								data-add
@@ -125,6 +125,7 @@ export function Cards({
 								onClick={() => add(d.id)}
 							>
 								<Plus /> Add
+								{d.suggested_quantity ? ` ${d.suggested_quantity}` : ""}
 							</button>
 						</div>
 					</div>

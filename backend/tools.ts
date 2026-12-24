@@ -56,6 +56,13 @@ export const registry: Record<string, ReturnType<typeof tool>> = {
 		"Find open restaurants and matching dishes in the current city. Prices in rupees, ETA in minutes, spice 0-5. Use individual keywords.",
 		optional({
 			query: str.max(120),
+			alternatives_for: str
+				.trim()
+				.min(1)
+				.max(120)
+				.describe(
+					"After an unsuccessful search only. Rank distinct alternatives by shared dish words and rating.",
+				),
 			dish_ids: z.array(id).max(100),
 			cuisine: str.max(80),
 			max_price: number.positive(),
@@ -68,7 +75,11 @@ export const registry: Record<string, ReturnType<typeof tool>> = {
 			limit: number.int().min(1).max(100),
 			offset: number.int().min(0),
 		}),
-		{ restaurants: z.array(restaurant), dishes: z.array(dish) },
+		{
+			restaurants: z.array(restaurant),
+			dishes: z.array(dish),
+			price_floor: z.object({ name: str, price: number }).optional(),
+		},
 	),
 	get_menu: tool(
 		"Read a restaurant menu by original ID, for example R001.",

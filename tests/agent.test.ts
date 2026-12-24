@@ -661,7 +661,7 @@ describe("unavailable requests remain read only", () => {
 			c.call.mock.calls.every(([tool]) => tool === "search_restaurants"),
 		).toBe(true);
 	});
-	it("does not present a savoury dish as a dessert", async () => {
+	it("labels savoury alternatives separately from an unavailable dessert", async () => {
 		vi.stubEnv("GEMINI_API_KEY", "");
 		const c = client();
 		c.call
@@ -669,9 +669,12 @@ describe("unavailable requests remain read only", () => {
 			.mockResolvedValueOnce({ dishes: [{ ...dish, price: 100 }] });
 		await runAgent({ ...ctx, ...c, message: "a dessert under 150" });
 		expect(c.reply()).toMatch(/dessert/i);
-		expect(c.reply()).not.toContain("Pav Bhaji");
-		expect(c.reply()).toContain("Mumbai");
-		expect(c.call).toHaveBeenCalledTimes(1);
+		expect(c.reply()).toMatch(/not available.*Mumbai/i);
+		expect(c.reply()).toMatch(/non-dessert[\s\S]*Pav Bhaji/i);
+		expect(c.call).toHaveBeenLastCalledWith(
+			"search_restaurants",
+			expect.objectContaining({ alternatives_for: "desserts", max_price: 149 }),
+		);
 	});
 	it("explains a bulk budget without manufacturing a checkout challenge", async () => {
 		vi.stubEnv("GEMINI_API_KEY", "");
@@ -739,3 +742,99 @@ it("keeps egg-free as a filter when the profile excludes eggs", async () => {
 	);
 	expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
 });
+
+it("quotes a price floor without making an over-budget dish selectable", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "");
+	const c = client(),
+		suggest = vi.fn();
+	c.call.mockResolvedValueOnce({ dishes: [] }).mockResolvedValueOnce({
+		dishes: [],
+		price_floor: { name: "Vada Pav", price: 92 },
+	});
+	await runAgent({
+		...ctx,
+		...c,
+		suggest,
+		message: "order 10 paneer biryanis for the office",
+	});
+	expect(c.reply()).toContain("₹920");
+	expect(c.reply()).toContain("₹400");
+	expect(c.reply()).not.toMatch(/add 10|reply yes/i);
+	expect(suggest).not.toHaveBeenCalled();
+	expect(
+		c.call.mock.calls.every(([name]) => name === "search_restaurants"),
+	).toBe(true);
+});
+
+it("offers only eligible alternatives at the requested quantity and waits for a choice", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "");
+	const c = client(),
+		suggest = vi.fn();
+	c.call.mockResolvedValueOnce({ dishes: [] }).mockResolvedValueOnce({
+		dishes: [
+			{ ...dish, price: 199, rating: 4.8 },
+			{ ...dish, id: "D9991", price: 149, allergens: ["peanut"] },
+			{ ...dish, id: "D9992", price: 220 },
+			{ ...dish, id: "D9993", price: 140, veg_type: "nonveg" },
+		],
+	});
+	await runAgent({
+		...ctx,
+		...c,
+		suggest,
+		profile: { ...ctx.profile, allergens: ["peanut"] },
+		message: "paneer biryani for two",
+	});
+	expect(suggest).toHaveBeenCalledWith([
+		expect.objectContaining({ id: dish.id, suggested_quantity: 2 }),
+	]);
+	expect(c.reply()).toContain("₹398");
+	expect(c.reply()).toContain("4.8");
+	expect(c.reply()).toContain("add 2 D0123");
+	expect(
+		c.call.mock.calls.every(([tool]) => tool === "search_restaurants"),
+	).toBe(true);
+});
+
+it.each([0, 233])(
+	"rechecks a numbered alternative with the original budget, ETA and party size with ₹%i in cart",
+	async (subtotal) => {
+		vi.stubEnv("GEMINI_API_KEY", "unused");
+		const c = client();
+		c.call
+			.mockResolvedValueOnce({ dishes: [dish] })
+			.mockResolvedValueOnce(subtotal ? cart : { items: [], total: 0 });
+		await runAgent({
+			...ctx,
+			...c,
+			message: "add option 1",
+			history: [
+				{
+					role: "user",
+					text: "paneer biryani for two under 470 within 30 minutes",
+				},
+				{
+					role: "assistant",
+					text: "1. 2 × Pav Bhaji at Cafe · ₹466 total · 22 min · “add 2 D0123”",
+				},
+			],
+		});
+		expect(c.call).toHaveBeenCalledWith(
+			"search_restaurants",
+			expect.objectContaining({ max_eta: 30, max_price: 469, query: "d0123" }),
+		);
+		if (subtotal) {
+			expect(c.call.mock.calls.map(([name]) => name)).toEqual([
+				"search_restaurants",
+				"view_cart",
+			]);
+			expect(c.reply()).toMatch(/budget/);
+			return;
+		}
+		expect(c.call).toHaveBeenCalledWith("add_to_cart", {
+			dish_id: dish.id,
+			quantity: 2,
+		});
+		expect(c.call.mock.calls.at(-1)?.[0]).toBe("preview_order");
+	},
+);

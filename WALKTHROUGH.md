@@ -67,6 +67,7 @@ When presenting the metrics, differentiate complete conversations from successfu
 ### Show the recovery in Delhi
 
 1. Use a fresh non-vegetarian Delhi profile with a ₹500 budget. Ask “chicken biryani for two”.
-2. Check that the cart stays empty. In the live check, Genie offered two portions of Kung Pao Chicken at ₹228 each. Explain why that still fails the original biryani task.
-3. Use the dish ID in the reply. In this run it was “add 2 D1259”. The preview showed ₹456 and waited for approval. Verify that the orders list is still empty.
-4. Explain that the app can offer an alternative without deciding to purchase it. If another item appears, use the current suggestion and verify the total again.
+2. Show the empty cart and the two searches in the activity trace. The first search looks for the requested dish. The second uses `alternatives_for` to rank related food, then highly rated local options. It considers only open restaurants after applying the profile and request filters. Different sizes of a dish share one slot.
+3. Say “add option 1” or tap **Add 2**. The agent checks the current catalogue and cart again. Compare the new preview with the offered price for two. The orders list stays empty until you approve.
+4. For a second example use Pune, vegetarian and ₹400. Ask for ten paneer biryanis. The entire budget allows ₹40 per portion. The lowest-priced eligible local item is ₹92 per portion. Explain why the price comparison has no Add button.
+5. The original evaluator still expects a biryani, dessert or high-value preview. Open `evals/alternatives.mjs` to show how we check the fallback independently without editing those expectations.

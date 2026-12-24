@@ -29,6 +29,7 @@ export const sample: Profile = {
 	budget: 500,
 };
 export type Dish = {
+	suggested_quantity?: number;
 	id: string;
 	name: string;
 	restaurant_name: string;

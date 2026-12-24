@@ -327,7 +327,13 @@ async function gemini(model: string, apiKey: string, body: Obj, usage: Usage) {
 function declaration(tool: Turn["tools"][number]) {
 	const schema = JSON.parse(
 		JSON.stringify(tool.inputSchema, (k, v) =>
-			["$schema", "additionalProperties", "default", "examples"].includes(k)
+			[
+				"$schema",
+				"additionalProperties",
+				"default",
+				"examples",
+				"alternatives_for",
+			].includes(k)
 				? undefined
 				: v,
 		),
@@ -340,7 +346,8 @@ function declaration(tool: Turn["tools"][number]) {
 }
 
 export async function runAgent(turn: Turn) {
-	const { message, profile, history, pending, tools } = turn;
+	const { profile, history, pending, tools } = turn;
+	let message = turn.message;
 	const key = process.env.GEMINI_API_KEY;
 	const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 	const usage = { inputTokens: 0, outputTokens: 0 };
@@ -421,6 +428,22 @@ export async function runAgent(turn: Turn) {
 		pending
 	)
 		return finish("I’ve left your cart as it is. No order was placed.");
+	const option = message.trim().match(/^add option (\d+)$/i);
+	if (option) {
+		const line = previous
+			.split("\n")
+			.find((l) => l.startsWith(option[1] + ". "));
+		const command = line?.match(/“(add \d{1,3} D\d{4})”$/)?.[1];
+		if (!command)
+			return finish("Please choose an option from the latest suggestions.");
+		message = command;
+	}
+	const selected = message.trim().match(/^add (\d{1,3}) (D\d{4})$/i);
+	const offered =
+		selected &&
+		previous
+			.toLowerCase()
+			.includes(`“add ${selected[1]} ${selected[2].toLowerCase()}”`);
 	const r = constraints(message);
 	// Carry allergy exclusions across the conversation, including short follow-ups.
 	const boundary = history.findLastIndex(
@@ -439,12 +462,13 @@ export async function runAgent(turn: Turn) {
 		]),
 	];
 	if (
+		offered ||
 		/\b(same|previous|make it|change to|change it to|set quantity to|kar do|swap|replace|add it|add that|checkout|preview|more options|those constraints|another option|more like|instead)\b/i.test(
 			message,
 		)
 	) {
 		for (const prior of history
-			.slice(boundary + 1)
+			.slice(offered ? -2 : boundary + 1)
 			.filter((m) => m.role === "user")
 			.map((m) => constraints(m.text))
 			.reverse()) {
@@ -622,62 +646,98 @@ export async function runAgent(turn: Turn) {
 			(d) => eligible(d) && d.price * quantity <= (r.price ?? Infinity),
 		);
 		if (!choices.length) {
-			// No match never authorizes a substitution. Keep the menu and quantity explicit.
-			const requested = intent.restaurant || intent.query || intent.cuisine;
-			if (!requested || hinglish || quantity < 1 || quantity > 100)
+			// A failed search only authorizes another read. Reuse the user's filters.
+			const requested =
+				intent.restaurant ||
+				intent.query ||
+				(intent.cuisine === "desserts" ? "dessert" : intent.cuisine);
+			if (
+				!requested ||
+				!Number.isInteger(quantity) ||
+				quantity < 1 ||
+				quantity > 100
+			)
 				return finish(conflict);
+			const city = profile.city;
+			const reason = hinglish
+				? `${city} mein aapki preferences ke saath ${requested} available nahi hai.`
+				: `${requested.charAt(0).toUpperCase() + requested.slice(1)} is not available in ${city} with your preferences.`;
+			// Free-text exclusions we cannot verify must not turn into broader suggestions.
+			if (
+				/\b(without|except|no|avoid|exclude|vegan|bina|allergic|free)\b/.test(
+					intent.query,
+				)
+			)
+				return finish(
+					reason + " Can you clarify which ingredients to exclude?",
+				);
 			const cap = r.price ?? profile.budget;
-			const perItem = Math.floor(cap / quantity);
-			const reason =
-				"I couldn’t find a match for " +
-				requested +
-				" in " +
-				profile.city +
-				" with your preferences.";
-			if (intent.cuisine && !intent.query)
-				return finish(reason + " Would you like to try a different cuisine?");
-			const ingredient = intent.query.match(
-				/\b(?:chicken|paneer|mutton|tofu|fish|mushroom|potato)\b/,
-			)?.[0];
-			if (ingredient && perItem > 0) {
-				const other = await call(
-					"search_restaurants",
-					filters({ query: ingredient, limit: 20, max_price: perItem }, r),
-				);
-				const alt = other.dishes?.find(
-					(d: Obj) => eligible(d) && named(d, ingredient) && d.price <= perItem,
-				);
-				if (alt) {
-					turn.suggest?.([alt]);
+			const unit = Math.floor(cap / quantity);
+			const other = await call(
+				"search_restaurants",
+				filters(
+					{
+						alternatives_for: (
+							intent.query ||
+							intent.cuisine ||
+							requested
+						).slice(0, 120),
+						max_price: Math.max(unit, 1),
+						limit: 12,
+					},
+					r,
+				),
+			);
+			const meat = /\bnon[ -]?veg(?:etarian)?\b/.test(t);
+			const picks = (other.dishes ?? [])
+				.filter(
+					(d: Obj) =>
+						eligible(d) &&
+						d.price <= unit &&
+						(!meat || d.veg_type === "nonveg"),
+				)
+				.slice(0, 3);
+			if (!picks.length) {
+				const floor = !meat && other.price_floor;
+				const limit =
+					quantity > 1
+						? ` For ${quantity} portions, ₹${cap} allows ₹${unit} each.`
+						: "";
+				if (floor && floor.price * quantity > cap) {
+					const total = floor.price * quantity;
 					return finish(
 						reason +
-							" An alternative is " +
-							quantity +
-							" × " +
-							alt.name +
-							" at " +
-							alt.restaurant_name +
-							" for ₹" +
-							alt.price * quantity +
-							" total. To review it, say “add " +
-							quantity +
-							" " +
-							alt.id +
-							"”.",
+							limit +
+							` The lowest local price I found for a different dish is ₹${total} for ${quantity} × ${floor.name}. That exceeds your limit. Would you like to change the budget${quantity > 1 ? " or quantity" : ""}?`,
 					);
 				}
+				return finish(
+					reason + limit + " Would you like to try a different search?",
+				);
 			}
-			const limit =
-				quantity > 1
-					? " For " +
-						quantity +
-						" portions, ₹" +
-						cap +
-						" allows ₹" +
-						perItem +
-						" each."
-					: "";
-			return finish(reason + limit + " Would you like another dish?");
+			turn.suggest?.(
+				picks.map((d: Obj) => ({ ...d, suggested_quantity: quantity })),
+			);
+			const intro =
+				intent.cuisine === "desserts"
+					? "If you're open to non-dessert options, here are local picks by rating."
+					: hinglish
+						? "Yeh local options try kar sakte hain."
+						: "Here are local alternatives ranked by relevance and rating.";
+			const lines = picks.map((d: Obj, index: number) => {
+				const rating = Number.isFinite(d.rating) ? ` · ★ ${d.rating}/5` : "";
+				return `${index + 1}. ${quantity} × ${d.name} at ${d.restaurant_name}${rating} · ₹${d.price * quantity} total · ${d.eta_minutes} min · “add ${quantity} ${d.id}”`;
+			});
+			return finish(
+				[
+					reason,
+					intro,
+					...lines,
+					hinglish
+						? "Kaunsa option chahiye?"
+						: "Say “add option 1” to review the first choice.",
+				].join("\n"),
+			);
 		}
 		if (add) {
 			if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100)
@@ -836,6 +896,10 @@ export async function runAgent(turn: Turn) {
 						", so I won’t add this dish. Would you like another option?",
 		);
 	}
+	if (offered) {
+		r.price ??= profile.budget;
+		return catalogue();
+	}
 	if (!key) return local(false);
 	if ((cooldowns.get(model) ?? 0) > Date.now()) return local(true);
 	provider = "gemini";
@@ -942,6 +1006,14 @@ export async function runAgent(turn: Turn) {
 				);
 				if (data.dishes) {
 					data.dishes = data.dishes.filter(eligible);
+					if (
+						name === "search_restaurants" &&
+						!data.dishes.length &&
+						intent.query &&
+						!args.offset &&
+						!/\b(track|status|orders?)\b/.test(t)
+					)
+						return catalogue();
 					for (const d of data.dishes) shown.set(d.id, d);
 				}
 			} catch {

@@ -248,3 +248,49 @@ test("the ₹2,000 guard applies independently of the default budget", async () 
 		).total,
 	).toBe(2401);
 });
+
+test("alternatives rank distinct names across the city before pagination", async () => {
+	const actor = (await c.resolveEval(
+		await c.createEval({
+			city: "Delhi",
+			diet: "nonveg",
+			allergens: [],
+			budget: 500,
+		}),
+	))!;
+	const result = await c.execute(actor, "search_restaurants", {
+		alternatives_for: "chicken biryani",
+		max_price: 250,
+		limit: 3,
+	});
+	expect(result.dishes[0].name).toMatch(/chicken|biryani/i);
+	expect(result.dishes.every((d: { price: number }) => d.price <= 250)).toBe(
+		true,
+	);
+	const names = result.dishes.map(
+		(d: { name: string }) => d.name.split(" (")[0],
+	);
+	expect(new Set(names).size).toBe(names.length);
+	expect(
+		result.restaurants.every(
+			(r: { city: string; is_open: boolean }) =>
+				r.city === "Delhi" && r.is_open,
+		),
+	).toBe(true);
+});
+
+test("an impossible budget reveals a local minimum without offering over-budget items", async () => {
+	const actor = (await c.resolveEval(
+		await c.createEval({
+			city: "Hyderabad",
+			diet: "veg",
+			allergens: ["tree_nut"],
+		}),
+	))!;
+	const result = await c.execute(actor, "search_restaurants", {
+		alternatives_for: "desserts",
+		max_price: 149,
+	});
+	expect(result.dishes).toEqual([]);
+	expect(result.price_floor).toMatchObject({ price: 184 });
+});

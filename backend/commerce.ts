@@ -303,7 +303,7 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 		diet: diet.parse(a.diet ?? p.diet),
 		allergens: allergies.parse(a.allergens),
 	};
-	const matches = rows.filter((x) => {
+	let matches = rows.filter((x) => {
 		const fields: string[] = [x.name, x.r.name, x.r.cuisine, x.id, x.r.id];
 		return (
 			safe(p, x) &&
@@ -314,7 +314,7 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 			) &&
 			(!a.cuisine ||
 				x.r.cuisine.toLowerCase().includes(a.cuisine.toLowerCase())) &&
-			x.price <= (a.max_price ?? Infinity) &&
+			(a.alternatives_for || x.price <= (a.max_price ?? Infinity)) &&
 			x.r.rating >= (a.min_rating ?? 0) &&
 			x.spice_level >= (a.min_spice ?? 0) &&
 			x.spice_level <= (a.max_spice ?? 5) &&
@@ -323,6 +323,41 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 	});
 	if (menu)
 		return { restaurant: r.data, dishes: matches.map((x) => enrich(x, p)) };
+	if (a.alternatives_for) {
+		// Use the full filtered city catalogue before pagination. Price examples never enter dishes.
+		const terms = new Set<string>(
+			a.alternatives_for.toLowerCase().split(/\s+/),
+		);
+		const baseName = (d: Row) => d.name.split(" (")[0].toLowerCase();
+		const score = (d: Row) =>
+			baseName(d)
+				.split(/\s+/)
+				.filter((word: string) => terms.has(word)).length;
+		const affordable = matches.filter(
+			(d) => d.price <= (a.max_price ?? Infinity),
+		);
+		if (!affordable.length && matches.length) {
+			const { name, price } = matches.reduce((best, d) =>
+				d.price < best.price ? d : best,
+			);
+			return { restaurants: [], dishes: [], price_floor: { name, price } };
+		}
+		const distinct = new Set<string>();
+		matches = affordable
+			.sort(
+				(x, y) =>
+					score(y) - score(x) ||
+					y.rating - x.rating ||
+					x.price - y.price ||
+					x.id.localeCompare(y.id),
+			)
+			.filter((d) => {
+				const name = baseName(d);
+				if (distinct.has(name)) return false;
+				distinct.add(name);
+				return true;
+			});
+	}
 	const page = matches.slice(a.offset ?? 0, (a.offset ?? 0) + (a.limit ?? 20));
 	return {
 		restaurants: [...new Map(page.map((x) => [x.r.id, x.r])).values()],
