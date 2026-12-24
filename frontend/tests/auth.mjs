@@ -6,7 +6,9 @@ const browser = await chromium.launch({
 	executablePath: process.env.CHROMIUM_PATH || undefined,
 });
 try {
-	const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+	const page = await browser.newPage({
+		viewport: { width: Number(process.env.TEST_WIDTH || 390), height: 844 },
+	});
 	page.setDefaultTimeout(14000);
 	const calls = [];
 	let attempt = 0;
@@ -17,6 +19,10 @@ try {
 		if (url.pathname.startsWith("/auth/v1/")) {
 			const path = url.pathname.split("/").at(-1);
 			calls.push(path);
+			if (path === "signup") {
+				assert.equal(req.postDataJSON().password, "example-password");
+				assert(!Object.hasOwn(req.postDataJSON(), "confirmPassword"));
+			}
 			if (path === "signup" || path === "resend") {
 				assert.equal(
 					url.searchParams.get("redirect_to"),
@@ -73,12 +79,38 @@ try {
 	const button = (name) => page.getByRole("button", { name, exact: true });
 	await button("Create account").click();
 	await page.getByLabel("Email", { exact: true }).fill("test@example.com");
-	await page.getByLabel("Password", { exact: true }).fill("example-password");
+	const password = page.getByLabel("Password", { exact: true });
+	const confirmation = page.getByLabel("Confirm password", { exact: true });
+	await password.fill("example-password");
+	await confirmation.fill("example-password ");
+	assert.equal(await password.getAttribute("type"), "password");
+	assert.equal(await confirmation.getAttribute("type"), "password");
+	await button("Show password").click();
+	assert.equal(await password.getAttribute("type"), "text");
+	assert.equal(await confirmation.getAttribute("type"), "password");
+	await button("Show confirmation password").click();
+	await button("Hide password").click();
+	assert.equal(await password.getAttribute("type"), "password");
+	assert.equal(await confirmation.getAttribute("type"), "text");
+	assert.equal(await password.inputValue(), "example-password");
+	await button("Create account").click();
+	await page.getByText(/passwords do not match/i).waitFor();
+	assert.deepEqual(calls, []);
+	assert(await confirmation.evaluate((el) => el === document.activeElement));
+	await confirmation.fill("example-password");
+	assert.equal(await page.getByText(/passwords do not match/i).count(), 0);
+	await button("Show password").click();
 	await button("Create account").click();
 	const wait = page.getByRole("button", { name: /Try again in \d+s/i });
 	await wait.waitFor();
 	assert(await wait.isDisabled());
 	assert(await button("Sign in").isEnabled());
+	assert.equal(await confirmation.count(), 0);
+	assert.equal(await password.getAttribute("type"), "password");
+	await password.fill("example-password");
+	await button("Show password").click();
+	assert.equal(await password.getAttribute("type"), "text");
+	await button("Hide password").click();
 	await button("Sign in").click();
 	await page.getByText(/confirm your email first/i).waitFor();
 	await page.clock.fastForward(61000);
@@ -97,7 +129,7 @@ try {
 	await page.getByRole("heading", { name: "Your preferences" }).waitFor();
 	assert.deepEqual(calls, ["signup", "token", "resend", "token"]);
 	console.log(
-		"Mobile signup, redirect, countdown, resend, unconfirmed login and profile passed",
+		"Password confirmation, visibility, signup, redirect, countdown, resend, unconfirmed login and profile passed",
 	);
 } finally {
 	await browser.close();

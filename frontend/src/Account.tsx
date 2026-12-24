@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import {
+	Eye,
+	EyeOff,
 	Moon,
 	Sun,
 	ArrowRight,
@@ -42,6 +44,55 @@ export function Brand() {
 		</div>
 	);
 }
+function PasswordField({
+	signup,
+	confirmation = false,
+	mismatch = false,
+}: {
+	signup: boolean;
+	confirmation?: boolean;
+	mismatch?: boolean;
+}) {
+	const [visible, setVisible] = useState(false);
+	const name = confirmation ? "confirmPassword" : "password";
+	const field = confirmation ? "confirmation password" : "password";
+	const action = visible ? "Hide" : "Show";
+	return (
+		<div>
+			<label htmlFor={name}>
+				{confirmation ? "Confirm password" : "Password"}
+			</label>
+			<div className="password-field">
+				<input
+					id={name}
+					name={name}
+					type={visible ? "text" : "password"}
+					autoComplete={signup ? "new-password" : "current-password"}
+					autoCapitalize="none"
+					spellCheck={false}
+					required
+					minLength={signup && !confirmation ? 8 : undefined}
+					aria-invalid={mismatch || undefined}
+					aria-describedby={mismatch ? "password-error" : undefined}
+				/>
+				<button
+					type="button"
+					aria-label={`${action} ${field}`}
+					title={`${action} ${field}`}
+					aria-controls={name}
+					onClick={() => setVisible(!visible)}
+				>
+					{visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+				</button>
+			</div>
+			{mismatch && (
+				<p id="password-error" role="alert">
+					Passwords do not match. Please try again.
+				</p>
+			)}
+		</div>
+	);
+}
 export function Login({ demo }: { demo: (t: string) => void }) {
 	const [expired] = useState(() => {
 		const params = new URLSearchParams(location.hash.slice(1));
@@ -49,6 +100,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 	});
 	const [form, showForm] = useState(expired);
 	const [signup, mode] = useState(false);
+	const [mismatch, setMismatch] = useState(false);
 	const [busy, wait] = useState(false);
 	const [note, say] = useState(
 		expired
@@ -82,6 +134,7 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 	function switchMode(create: boolean) {
 		showForm(true);
 		mode(create);
+		setMismatch(false);
 		say("");
 		confirm(false);
 		tick(Date.now());
@@ -205,12 +258,20 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 								</div>
 							)}
 							<form
+								onInput={() => setMismatch(false)}
 								onSubmit={(e) => {
 									e.preventDefault();
-									void login(
-										signup ? "signup" : "signin",
-										String(new FormData(e.currentTarget).get("password")),
-									);
+									const fields = new FormData(e.currentTarget);
+									const password = String(fields.get("password"));
+									if (signup && password !== fields.get("confirmPassword")) {
+										say("");
+										setMismatch(true);
+										e.currentTarget
+											.querySelector<HTMLInputElement>("#confirmPassword")
+											?.focus();
+										return;
+									}
+									void login(signup ? "signup" : "signin", password);
 								}}
 							>
 								<label>
@@ -230,16 +291,13 @@ export function Login({ demo }: { demo: (t: string) => void }) {
 										}}
 									/>
 								</label>
-								<label>
-									Password
-									<input
-										name="password"
-										type="password"
-										autoComplete={signup ? "new-password" : "current-password"}
-										required
-										minLength={signup ? 8 : undefined}
-									/>
-								</label>
+								<PasswordField
+									key={signup ? "new" : "current"}
+									signup={signup}
+								/>
+								{signup && (
+									<PasswordField signup confirmation mismatch={mismatch} />
+								)}
 								<button
 									type="submit"
 									className="primary"
