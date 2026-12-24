@@ -264,6 +264,9 @@ app.post(
 					send({ type: "tool", name, args, result });
 					return result;
 				},
+				suggest(dishes) {
+					send({ type: "suggestions", dishes });
+				},
 				emit(event) {
 					answer += event.text;
 					send(event);

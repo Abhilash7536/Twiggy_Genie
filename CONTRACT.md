@@ -21,3 +21,11 @@ POST /api/chat {message:string} -> SSE data: JSON each event {type:'tool',name,a
 ```
 
 The server stores pending preview state per user. Chat sends tool traces, streamed text and usage events. A dedicated approval branch processes a new affirmative message only when the preceding assistant message requested confirmation.
+
+Additional routes and tools
+
+- swap_cart_item({dish_id,replacement_id}) atomically replaces an existing item from the same restaurant and preserves quantity.
+- search_restaurants also accepts dish_ids (up to 100) for saved item lookups before pagination.
+- POST /api/group accepts create, view, set, close and import actions. See backend/group.ts for the discriminated union.
+- GET /api/weather returns current city weather or null. POST /api/lab accepts a demo token and one of list, search_restaurants, get_menu or view_cart as method.
+- SSE profile events report city changes. Suggestions events carry filtered dishes. Clients display tool activity separately from recommendations.

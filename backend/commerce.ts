@@ -308,6 +308,7 @@ async function search(q: Query, p: Profile, a: Row, menu: boolean) {
 		return (
 			safe(p, x) &&
 			safe(filters, x) &&
+			(!a.dish_ids || a.dish_ids.includes(x.id)) &&
 			fields.some((field) =>
 				words.every((w) => field.toLowerCase().includes(w)),
 			) &&

@@ -56,6 +56,7 @@ export const registry: Record<string, ReturnType<typeof tool>> = {
 		"Find open restaurants and matching dishes in the current city. Prices in rupees, ETA in minutes, spice 0-5. Use individual keywords.",
 		optional({
 			query: str.max(120),
+			dish_ids: z.array(id).max(100),
 			cuisine: str.max(80),
 			max_price: number.positive(),
 			min_rating: number.min(0).max(5),

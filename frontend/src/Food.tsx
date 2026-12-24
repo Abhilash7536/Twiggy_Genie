@@ -133,8 +133,30 @@ export function Cards({
 		</div>
 	);
 }
-export function Explore({ client, ...props }: { client: Api } & AddProps) {
+export function Explore({
+	client,
+	viewer,
+	...props
+}: { client: Api; viewer: string } & AddProps) {
 	const [filter, choose] = useState("All");
+	const viewedKey = "viewed:" + viewer + ":" + props.profile.city;
+	const [viewed, remember] = useState<string[]>(() => {
+		try {
+			return JSON.parse(sessionStorage.getItem(viewedKey) || "[]");
+		} catch {
+			return [];
+		}
+	});
+	function visit(r: Restaurant) {
+		const next = [r.id, ...viewed.filter((id) => id !== r.id)].slice(0, 6);
+		remember(next);
+		try {
+			sessionStorage.setItem(viewedKey, JSON.stringify(next));
+		} catch {
+			/* Keep tab memory */
+		}
+		open(r);
+	}
 	const [query, setQuery] = useState(""),
 		[menu, open] = useState<Restaurant>(),
 		[data, set] = useState<Results>(),
@@ -153,6 +175,18 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 						: {
 								query: query.trim() || undefined,
 								limit: 100,
+								dish_ids:
+									filter === "Saved"
+										? props.saved.slice(0, 100)
+										: filter === "Recent"
+											? [
+													...new Set(
+														props.orders
+															.filter((o) => o.status !== "CANCELLED")
+															.flatMap((o) => o.items.map((d) => d.dish_id)),
+													),
+												].slice(0, 100)
+											: undefined,
 								max_price:
 									filter === "In budget" ? props.profile.budget : undefined,
 								max_eta: filter === "≤ 30 min" ? 30 : undefined,
@@ -169,7 +203,16 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 			active = false;
 			clearTimeout(timer);
 		};
-	}, [client, query, menu, retry, filter, props.profile.budget]);
+	}, [
+		client,
+		query,
+		menu,
+		retry,
+		filter,
+		props.profile.budget,
+		props.saved,
+		props.orders,
+	]);
 	const recent = props.orders
 		.filter((o) => o.status !== "CANCELLED")
 		.flatMap((o) => o.items.map((i) => i.dish_id));
@@ -230,27 +273,49 @@ export function Explore({ client, ...props }: { client: Api } & AddProps) {
 						</>
 					)}
 					{!menu && !ids && (
-						<div className="places">
-							{data.restaurants?.map((r) => (
-								<button
-									type="button"
-									key={r.id}
-									disabled={!r.is_open}
-									data-restaurant
-									onClick={() => open(r)}
-								>
-									<Photo name={r.cuisine} />
-									<div>
-										<h3>{r.name}</h3>
-										<small>
-											{r.cuisine} · <Star className="star" />
-											{r.rating} {!r.is_open && "Closed"}
-										</small>
-									</div>
-									<ChevronRight className="ml-auto" />
-								</button>
-							))}
-						</div>
+						<>
+							{!query && filter === "All" && viewed.length > 0 && (
+								<div className="row wrap my-3">
+									<small>Recently viewed</small>
+									{viewed
+										.map((id) => data.restaurants?.find((r) => r.id === id))
+										.map(
+											(r) =>
+												r && (
+													<button
+														key={r.id}
+														type="button"
+														className="chip"
+														onClick={() => visit(r)}
+													>
+														{r.name}
+													</button>
+												),
+										)}
+								</div>
+							)}
+							<div className="places">
+								{data.restaurants?.map((r) => (
+									<button
+										type="button"
+										key={r.id}
+										disabled={!r.is_open}
+										data-restaurant
+										onClick={() => visit(r)}
+									>
+										<Photo name={r.cuisine} />
+										<div>
+											<h3>{r.name}</h3>
+											<small>
+												{r.cuisine} · <Star className="star" />
+												{r.rating} {!r.is_open && "Closed"}
+											</small>
+										</div>
+										<ChevronRight className="ml-auto" />
+									</button>
+								))}
+							</div>
+						</>
 					)}
 					{menu && <Cards items={data.dishes || []} {...props} />}
 					{!dishes?.length && (ids || !data.restaurants?.length || menu) && (

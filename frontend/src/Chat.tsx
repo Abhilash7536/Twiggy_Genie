@@ -32,6 +32,7 @@ const activity: Record<string, string> = {
 	list_orders: "Checked order history",
 	add_to_cart: "Added to cart",
 	update_cart: "Updated cart",
+	swap_cart_item: "Swapped dish",
 	clear_cart: "Cleared cart",
 	preview_order: "Prepared preview",
 	place_order: "Checked order submission",
@@ -260,6 +261,7 @@ export function Chat({
 						{[
 							"Less spicy",
 							"Within my budget",
+							"Make it two",
 							"Show my cart",
 							"Track my order",
 						].map((t) => (

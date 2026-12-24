@@ -213,3 +213,14 @@ test("swaps preserve counts, roll back unsafe choices and invalidate previews", 
 	]);
 	await expect(call("place_order", p)).rejects.toThrow();
 });
+
+test("saved ID filtering happens before pagination and keeps dietary rules", async () => {
+	const data = await c.execute(uid, "search_restaurants", {
+		dish_ids: ["D0001", "D0002", "D0010"],
+		limit: 1,
+	});
+	expect(data.dishes.map((d: { id: string }) => d.id)).toEqual(["D0001"]);
+	expect(
+		(await c.execute(uid, "search_restaurants", { dish_ids: [] })).dishes,
+	).toHaveLength(0);
+});

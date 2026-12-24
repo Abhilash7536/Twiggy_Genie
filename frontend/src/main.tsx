@@ -251,13 +251,12 @@ function Workspace({
 							review(undefined);
 						}
 						if (e.type === "text") answer.text += e.text;
+						if (e.type === "suggestions") answer.dishes = e.dishes;
 						if (e.type === "tool") {
 							answer.tools = [
 								...(answer.tools || []),
 								e.result?.error ? e.name + " failed" : e.name,
 							];
-							if (e.result?.dishes?.length)
-								answer.dishes = e.result.dishes.slice(0, 3);
 						}
 						render();
 					},
@@ -583,6 +582,7 @@ function Workspace({
 								/>
 							) : page === "Explore" ? (
 								<Explore
+									viewer={id}
 									profile={current}
 									saved={saved}
 									favorite={favorite}

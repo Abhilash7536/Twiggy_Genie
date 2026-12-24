@@ -15,8 +15,16 @@ The web chat is an MCP client. Each turn initializes the official SDK over loopb
 
 ## Decisions and limitations
 
-The agent extracts common constraints and sends a filtered function list to Gemini over streaming REST. The SDK never exposes arbitrary SQL to the model. Each model turn allows up to eight rounds and 14 tool calls. No writes are blindly retried. The chat approval path is separate from tool selection. A new text request can further restrict an order. Persisted diet and allergies are always rechecked. Missing dishes must lead to alternatives or clarification.
+The agent extracts common constraints and sends a filtered function list to Gemini over streaming REST. The SDK never exposes arbitrary SQL to the model. Each model turn allows up to three rounds and 14 tool calls. No writes are blindly retried. The chat approval path is separate from tool selection. A new text request can further restrict an order. Persisted diet and allergies are always rechecked. Missing dishes must lead to alternatives or clarification.
 
 Checkout locks the user's profile, reads the live menu, recomputes line amounts and checks version, snapshot, owner and expiry. Profile and cart changes invalidate the previous preview. Above-budget or high-value orders rotate the confirmation ID. The final transaction consumes the ID, writes order details and clears the cart. A transaction error rolls the changes back.
 
 The simulator uses the longest individual dish ETA for a cart. Prices exclude fees. Restaurant availability follows is_open. A scheduled status history avoids a queue worker. Tracking streams the latest order, reading every three seconds. A per-process busy flag limits concurrent chat turns. For multi-instance production use a shared conversation lock, distributed rate limiting and a dedicated database role. Avoid real payments and real customer addresses in this competition simulator.
+
+## Group and optional services
+
+The host shares a random two-hour link. Guests use their own session. Group picks remain separate from cart_items until the host imports a reviewed revision. A row lock serializes changes. The import checks all participants and commits before normal host checkout. No guest receives another participant's profile.
+
+Extras.tsx opens a separate sample identity for the MCP playground. backend/extras.ts restricts sample operations to discovery and reads via the actual SDK. The weather route sends only a fixed city centre to Open-Meteo on demand. Successes are cached for 15 minutes. Unavailable weather falls back to the time of day in India. The results screen uses the committed evaluation snapshot at build time.
+
+The chat controller handles deterministic edits and gives Gemini only discovery and read tools. Tool events stream during execution. Suggested cards use a separate filtered event. Gemini text is buffered for checks before release. Only a new affirmative turn following a pending preview can invoke checkout. The public MCP interface still exposes all twelve tools to authenticated clients.

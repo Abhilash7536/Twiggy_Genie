@@ -561,3 +561,73 @@ it("selects a genuinely milder same-restaurant swap without dropping restriction
 	});
 	expect(c.reply()).toContain("Reply yes");
 });
+
+it("does not treat a dietary adjective as a literal dish search", async () => {
+	vi.stubEnv("GEMINI_API_KEY", "stub");
+	vi.stubEnv("GEMINI_MODEL", "broad-meal");
+	vi.stubGlobal(
+		"fetch",
+		async () =>
+			new Response(
+				"data: " +
+					JSON.stringify({
+						candidates: [
+							{
+								content: {
+									parts: [
+										{
+											functionCall: {
+												name: "search_restaurants",
+												args: { query: "vegetarian dinner", max_price: 350 },
+											},
+										},
+									],
+								},
+							},
+						],
+					}) +
+					"\n\n",
+			),
+	);
+	const c = client();
+	await runAgent({
+		...ctx,
+		...c,
+		message: "a vegetarian dinner without dairy under 350",
+		tools: [{ name: "search_restaurants", inputSchema: { type: "object" } }],
+	});
+	expect(c.call.mock.calls[0][1].query).toBeUndefined();
+	expect(c.call.mock.calls[0][1].max_price).toBe(349);
+	expect(c.reply()).toContain("Pav Bhaji");
+});
+
+it.each([
+	["Find me a spicy dish under ₹300", { min_spice: 4, max_price: 299 }],
+	["Find biryani within my budget", { query: "biryani", max_price: 400 }],
+	["What can arrive in 30 minutes?", { max_eta: 30 }],
+	["Something sweet under ₹150", { cuisine: "desserts", max_price: 149 }],
+	[
+		"I'm a vegetarian in Mumbai. Find me something spicy under ₹300 that arrives within 30 minutes. I'm allergic to peanuts.",
+		{
+			max_price: 299,
+			max_eta: 30,
+			diet: "veg",
+			min_spice: 4,
+			allergens: ["peanut"],
+		},
+	],
+] as const)(
+	"preserves constraints from the quick prompt %s",
+	async (message, filters) => {
+		vi.stubEnv("GEMINI_API_KEY", "");
+		const c = client();
+		await runAgent({ ...ctx, ...c, message });
+		expect(c.call).toHaveBeenCalledWith(
+			"search_restaurants",
+			expect.objectContaining(filters),
+		);
+		expect(c.call.mock.calls[0][1].query).toBe(
+			"query" in filters ? filters.query : undefined,
+		);
+	},
+);
