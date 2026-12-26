@@ -10,6 +10,29 @@ Select **Try demo** for a separate test account. Ask Genie for a meal, inspect t
 
 ![Twiggy Genie demo](docs/screenshots/landing.webp)
 
+## Test access and feature status
+
+**No shared login is needed.** Open the [live app](https://twiggy-genie-production-7ae01097.up.railway.app) in a private window and select **Try demo**. This creates a new isolated profile. Use sample details. To test a returning account, register with an email you control, confirm it if prompted and sign in. For a remote MCP client, [create a test bearer token](#try-the-evaluator-contract). Keep it private.
+
+| Area | Status and a quick check |
+| --- | --- |
+| Account and catalogue | Available. Set a city, diet, allergens and budget in Preferences. Explore shows menus from six cities. |
+| Agent and commerce | Available. Ask for a dish, change the quantity and inspect the cart. A preview requires approval. Orders, tracking and cancellation are simulated. |
+| MCP and safety | Available. The [SDK checks](evals/mcp.mjs) exercise authenticated tools, invalid confirmations and user isolation. The [guardrail notes](docs/GUARDRAILS.md) describe the checks. |
+| Extras | Group invitations, favourites, previous orders, Hinglish and live updates are available. Speech depends on browser support and permissions. If weather is unavailable, suggestions use local time in India. |
+| Evaluation | [35 of 40](#evaluation) exact tasks passed with zero detected constraint violations. Five requests lack a local match. Alternative suggestions are tested separately. |
+
+## AI usage log
+
+AI assistance was used throughout development. The entries below describe the scope of that work and how it was checked. The runtime model has a separate role.
+
+| Stage | AI involvement | Verification and limits |
+| --- | --- | --- |
+| Design and implementation | ChatGPT and Codex helped interpret the brief, write the React and TypeScript app, design the database and implement the commerce API, MCP tools and agent. | The [architecture](ARCHITECTURE.md) shows how each entry point reaches the same ordering rules. [Tests](tests/) cover authentication, ordering, group carts and dialogue. |
+| Debugging and evaluation | Codex ran tests, investigated missed intents and revised filtering, ingredient checks and alternative suggestions. | The [catalogue audit](evals/catalogue-audit.mjs) checks the supplied data. Unavailable requests still count as failures in the original score. |
+| User experience and release | Codex helped implement account recovery, navigation, browser tests, deployment and documentation. | [Browser tests](frontend/tests/) cover checkout, navigation and mocked authentication. The project owner also confirmed a live password reset and sign-in. |
+| Runtime | Gemini interprets requests and can call discovery and read tools. The server handles edits, validates the cart and requires confirmation before checkout. | A labelled fallback handles limited requests when the provider is unavailable. The [evaluation report](evals/eval-results.md) distinguishes provider, control and fallback turns. |
+
 ## Run the app
 
 Use Node.js 24 and npm. From the repository root run
@@ -30,15 +53,7 @@ On Windows PowerShell use `Copy-Item .env.example .env`. Open http://localhost:3
 
 ## How the parts fit
 
-```text
-Browser chat -> /api/chat -> Gemini + dialogue rules -> MCP client
-                                                          |
-External MCP client ---------------------------------> POST /mcp
-                                                          |
-Browser cart -> /api/tools/:name ---------------> commerce transactions
-                                                          |
-                                     Supabase PostgreSQL / local PGlite
-```
+The web agent and external assistants share the same authenticated MCP tools. Cart buttons use HTTP routes that call the same tool implementation. See the [system diagram](ARCHITECTURE.md#system-diagram), [data model](ARCHITECTURE.md#storage) and [design trade-offs](ARCHITECTURE.md#decisions-and-limitations).
 
 ## Try the evaluator contract
 

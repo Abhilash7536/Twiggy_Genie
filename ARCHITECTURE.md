@@ -1,5 +1,36 @@
 # Architecture
 
+## System diagram
+
+```mermaid
+flowchart TD
+    Web["React web app"]
+    Remote["External MCP client"]
+    Identity["Supabase Auth"]
+    Web -->|Account login| Identity
+    Web -->|Chat| Chat["Express /api/chat"]
+    Chat <-->|Read tools and suggestions| Model["Gemini"]
+    Chat -->|User bearer token| Client["Genie MCP client"]
+    Client -->|Loopback HTTP| MCP["POST /mcp"]
+    Remote -->|Streamable HTTP with bearer token| MCP
+    Web -->|Cart buttons| API["POST /api/tools/:name"]
+    API --> Tools["invoke · Zod validation"]
+    MCP --> Tools
+    Tools --> Commerce["Commerce rules and transactions"]
+    Commerce --> DB[("Supabase PostgreSQL")]
+    DB -->|Scheduled order states| Stream["GET /api/tracking"]
+    Stream -->|Server-sent events| Web
+```
+
+The [HTTP server](backend/server.ts) verifies the caller before passing a user ID to the [tool dispatcher](backend/tools.ts). The diagram shows the hosted path. Local development can use PGlite. The test-token endpoint issues a separate, short-lived identity for each evaluator.
+
+### From a preview to an order
+
+1. The [agent](backend/agent.ts) obtains a preview, shows items and total, then waits for a separate affirmative reply. A remote client must show its own preview and ask the user to approve.
+2. The [checkout transaction](backend/commerce.ts) checks the authenticated owner, cart version, current cart and profile snapshot, five-minute expiry and prior use. A stale or reused ID fails.
+3. If the total exceeds ₹2,000 or the profile budget, the first approval returns a new ID. The client asks again and supplies that ID with `confirm_extra` set to `true`.
+4. On success the transaction consumes the ID, writes the order and scheduled status records, and clears the cart. A failed transaction rolls back.
+
 ## Boundaries
 
 Browser sign-in uses supabase-js with a publishable key. Express validates normal bearer tokens through Supabase getUser. A separate path resolves expiring test credentials by hash. Identity is supplied to the service after verification. CORS uses WEB_ORIGIN and the server enforces a per-IP rate limit for test accounts and chat.
@@ -7,6 +38,8 @@ Browser sign-in uses supabase-js with a publishable key. Express validates norma
 The web chat is an MCP client. Each turn initializes the official SDK over loopback HTTP using the caller's credentials. Remote clients use the same /mcp endpoint. MCP is stateless between requests. The chat panel and order tracker subscribe using fetch streams. Buttons call /api/tools/:name directly. All entry points converge on invoke, which validates tool inputs with Zod and dispatches execute.
 
 ## Storage
+
+[Commerce schema](supabase/migrations/20261222121640_commerce.sql) · [Group schema](supabase/migrations/20261222121641_group_orders.sql)
 
 - restaurants 1 → many dishes. Application-facing queries omit restaurant descriptions.
 - profiles 1 → 1 carts, conversations and optionally evaluation_sessions. Cart item uniqueness is per user and dish.
@@ -17,7 +50,7 @@ The web chat is an MCP client. Each turn initializes the official SDK over loopb
 
 The agent extracts common constraints and sends a filtered function list to Gemini over streaming REST. The SDK never exposes arbitrary SQL to the model. Each model turn allows up to three rounds and 14 tool calls. No writes are blindly retried. The chat approval path is separate from tool selection. A new text request can further restrict an order. Persisted diet and allergies are always rechecked. Missing dishes must lead to alternatives or clarification.
 
-Checkout locks the user's profile, reads the live menu, recomputes line amounts and checks version, snapshot, owner and expiry. Profile and cart changes invalidate the previous preview. Above-budget or high-value orders rotate the confirmation ID. The final transaction consumes the ID, writes order details and clears the cart. A transaction error rolls the changes back.
+A row lock on the user profile serializes cart changes and checkout. This adds a short wait for concurrent edits by the same user and keeps the approval check and write together. The server can verify that a client presented a valid preview ID. An external client remains responsible for obtaining human consent.
 
 The simulator uses the longest individual dish ETA for a cart. Prices exclude fees. Restaurant availability follows is_open. A scheduled status history avoids a queue worker. Tracking streams the latest order, reading every three seconds. A per-process busy flag limits concurrent chat turns. For multi-instance production use a shared conversation lock, distributed rate limiting and a dedicated database role. Avoid real payments and real customer addresses in this competition simulator.
 
